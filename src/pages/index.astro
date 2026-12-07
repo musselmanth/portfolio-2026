@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Trail from '../components/Trail.astro';
+import Summit from '../components/Summit.astro';
+import { loadSite } from '../lib/content.js';
+
+const site = await loadSite();
+const shown = site.projects.filter((p) => !p.hidden);
+const major = shown.filter((p) => p.tier === 'major');
+const minor = shown.filter((p) => p.tier === 'minor');
+Astro.response.headers.set('cache-control', 'public, max-age=60');
+---
+<Base title={site.profile.name} description={site.profile.tagline}>
+  <main>
+    <Hero profile={site.profile} />
+    <Trail projects={major} sideTrails={minor} />
+    <Summit profile={site.profile} />
+  </main>
+</Base>

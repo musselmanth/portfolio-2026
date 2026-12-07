@@ -1,0 +1,294 @@
+---
+// Private editor for everything on the site. Protected by Cloudflare Access (see src/middleware.js).
+// Loads site.json, edits it in the browser, and saves the whole document back in one PUT.
+import Base from '../layouts/Base.astro';
+---
+<Base title="Edit site" noindex>
+  <header class="top">
+    <h1>Edit site</h1>
+    <div class="actions">
+      <span class="status" aria-live="polite"></span>
+      <a class="btn" href="/" target="_blank" rel="noopener">View site ↗</a>
+      <button class="btn primary" id="save" type="button" disabled>Save</button>
+    </div>
+  </header>
+
+  <main class="admin">
+    <section class="panel">
+      <h2>About you</h2>
+      <div class="profile-grid">
+        <div class="headshot">
+          <div class="shot" id="shot"></div>
+          <label class="btn small">Upload headshot<input type="file" accept="image/*" id="shotFile" hidden /></label>
+          <button class="link" type="button" id="shotRemove">Remove</button>
+        </div>
+        <div class="fields">
+          <label>Name<input data-p="name" /></label>
+          <label>Tagline (under your name)<textarea data-p="tagline" rows="2"></textarea></label>
+          <label>About (blank line between paragraphs)<textarea data-p="about" rows="8"></textarea></label>
+          <label>Call to action heading<input data-p="ctaTitle" /></label>
+          <label>Call to action text<textarea data-p="ctaText" rows="3"></textarea></label>
+          <div class="three">
+            <label>Email<input data-p="email" type="email" /></label>
+            <label>GitHub URL<input data-p="github" type="url" /></label>
+            <label>LinkedIn URL<input data-p="linkedin" type="url" /></label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Projects</h2>
+        <button class="btn" type="button" id="add">Add project</button>
+      </div>
+      <p class="hint">Trail waypoints appear in this order. Side trails branch off the trail beside them, spread evenly along the climb in this order.</p>
+      <ol id="projects"></ol>
+    </section>
+  </main>
+
+  <template id="projTpl">
+    <li class="proj">
+      <details>
+        <summary><span class="ptitle"></span><span class="pmeta"></span></summary>
+        <div class="pbody">
+          <div class="three">
+            <label>Title<input data-f="title" /></label>
+            <label>Where it shows<select data-f="tier"><option value="major">Trail waypoint</option><option value="minor">Side trail</option></select></label>
+            <label>Kind<select data-f="kind"><option value="civic">Civic</option><option value="game">Game</option><option value="tool">Tool</option></select></label>
+          </div>
+          <label>Summary<textarea data-f="summary" rows="4"></textarea></label>
+          <label>Tags (comma separated)<input data-f="tags" /></label>
+          <fieldset>
+            <legend>Links</legend>
+            <div class="links"></div>
+            <button class="link" type="button" data-act="addLink">+ Add link</button>
+          </fieldset>
+          <div class="three">
+            <label>Built-in drawing<select data-f="art"><option value="none">None</option><option value="wyoming">Wyoming map</option><option value="legislator">Legislator lookup (live)</option><option value="beaver">Ballot beaver</option><option value="rebalance">Rebalancer bars</option><option value="parcels">Parcels puzzle (playable)</option><option value="radgammon">Radgammon board</option></select></label>
+            <div class="img">
+              <span class="label">Screenshot (replaces the drawing)</span>
+              <div class="thumb"></div>
+              <label class="btn small">Upload<input type="file" accept="image/*" data-act="upload" hidden /></label>
+              <button class="link" type="button" data-act="clearImg">Remove</button>
+            </div>
+            <label class="check"><input type="checkbox" data-f="hidden" /> Hide from site</label>
+          </div>
+          <div class="row-actions">
+            <button class="btn small" type="button" data-act="up">Move up</button>
+            <button class="btn small" type="button" data-act="down">Move down</button>
+            <button class="btn small danger" type="button" data-act="del">Delete</button>
+          </div>
+        </div>
+      </details>
+    </li>
+  </template>
+</Base>
+
+<style>
+  :global(body) { background: #0c1a14; }
+  .top { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; padding: 14px max(4vw, 16px); background: rgba(12, 26, 20, 0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .top h1 { font-size: 24px; font-weight: 900; }
+  .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .status { font-size: 14px; color: var(--muted); }
+  .status.err { color: #ff8f8f; }
+  .admin { max-width: 980px; margin: 0 auto; padding: 24px max(4vw, 16px) 80px; display: grid; gap: 24px; }
+  .panel { background: var(--spruce-2); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+  .panel h2 { font-size: 22px; font-weight: 900; margin-bottom: 16px; }
+  .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .panel-head h2 { margin: 0; }
+  .hint { color: var(--muted); font-size: 14px; margin: 8px 0 16px; }
+  .profile-grid { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 24px; }
+  .headshot { display: grid; gap: 10px; justify-items: center; align-content: start; }
+  .shot { width: 160px; aspect-ratio: 1; border-radius: 50%; background: #0b1712 center / cover; border: 3px solid var(--sign-edge); display: grid; place-items: center; color: var(--muted); font-size: 13px; }
+  .fields, .pbody { display: grid; gap: 14px; }
+  label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: var(--muted); }
+  input:not([type='checkbox']), textarea, select { font: 16px/1.4 var(--font); color: var(--ink); background: #0b1712; border: 1px solid rgba(233, 240, 234, 0.2); border-radius: 10px; padding: 10px 12px; width: 100%; }
+  textarea { resize: vertical; }
+  input:focus, textarea:focus, select:focus { outline: 2px solid var(--glow); outline-offset: 1px; }
+  .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: start; }
+  .check { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+  .check input { width: 20px; height: 20px; accent-color: var(--glow); }
+  .btn { cursor: pointer; font-family: var(--font); }
+  .btn.small { min-height: 38px; padding: 0 14px; font-size: 13px; }
+  .btn:disabled { opacity: 0.45; cursor: default; }
+  .btn.danger { border-color: rgba(255, 120, 120, 0.4); color: #ffb3b3; }
+  .link { background: none; border: 0; color: var(--cream); font: 700 14px var(--font); cursor: pointer; padding: 8px 0; text-decoration: underline; justify-self: start; }
+  #projects { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .proj details { background: #0f2019; border: 1px solid var(--line); border-radius: 12px; }
+  .proj summary { cursor: pointer; padding: 14px 16px; display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+  .ptitle { font-weight: 900; font-size: 17px; }
+  .pmeta { color: var(--muted); font-size: 13px; }
+  .pbody { padding: 4px 16px 18px; }
+  fieldset { border: 1px solid var(--line); border-radius: 10px; padding: 12px; display: grid; gap: 8px; }
+  legend { font-size: 14px; font-weight: 600; color: var(--muted); padding: 0 6px; }
+  .links { display: grid; gap: 8px; }
+  .linkrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto; gap: 8px; }
+  .linkrow button { min-width: 44px; }
+  .img { display: grid; gap: 8px; justify-items: start; font-size: 14px; font-weight: 600; color: var(--muted); }
+  .thumb img { max-width: 100%; max-height: 90px; border-radius: 8px; }
+  .row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  @media (max-width: 720px) {
+    .profile-grid, .three { grid-template-columns: minmax(0, 1fr); }
+    .linkrow { grid-template-columns: minmax(0, 1fr) auto; }
+    .linkrow input:nth-child(2) { grid-column: 1 / -1; grid-row: 2; }
+  }
+</style>
+
+<script>
+  const $ = (s, el = document) => el.querySelector(s);
+  const statusEl = $('.status'), saveBtn = $('#save'), list = $('#projects'), tpl = $('#projTpl');
+  let site = null, dirty = false;
+
+  const say = (text, err = false) => { statusEl.textContent = text; statusEl.classList.toggle('err', err); };
+  const markDirty = () => { dirty = true; saveBtn.disabled = false; say('Unsaved changes'); };
+  addEventListener('beforeunload', (e) => { if (dirty) e.preventDefault(); });
+
+  // Resize in the browser before uploading: longest side 1600px (headshots 800px), WebP.
+  async function upload(file, maxSide) {
+    let blob = file;
+    if (file.type !== 'image/gif') {
+      const bmp = await createImageBitmap(file);
+      const k = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      blob = await new Promise((r) => c.toBlob(r, 'image/webp', 0.86));
+      if (!blob || blob.type !== 'image/webp') blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.88));
+    }
+    const fd = new FormData();
+    fd.append('file', blob, 'upload');
+    const res = await fetch('/api/admin/upload', { method: 'POST', body: fd });
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(out.error || `Upload failed (${res.status})`);
+    return out.key;
+  }
+
+  // ---- profile ----
+  function renderProfile() {
+    const p = site.profile;
+    document.querySelectorAll('[data-p]').forEach((el) => {
+      const k = el.dataset.p;
+      el.value = k === 'about' ? p.about.join('\n\n') : p[k] ?? '';
+      el.oninput = () => {
+        p[k] = k === 'about' ? el.value.split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean) : el.value;
+        markDirty();
+      };
+    });
+    const shot = $('#shot');
+    shot.style.backgroundImage = p.headshot ? `url(/${p.headshot})` : '';
+    shot.textContent = p.headshot ? '' : 'No photo yet';
+  }
+  $('#shotFile').addEventListener('change', async (e) => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    try { say('Uploading…'); site.profile.headshot = await upload(f, 800); renderProfile(); markDirty(); }
+    catch (err) { say(err.message, true); }
+  });
+  $('#shotRemove').addEventListener('click', () => { site.profile.headshot = null; renderProfile(); markDirty(); });
+
+  // ---- projects ----
+  const TIER = { major: 'Trail waypoint', minor: 'Side trail' };
+  function renderProjects(openIndex = -1) {
+    const open = new Set([...list.querySelectorAll('details[open]')].map((d) => d.closest('li').dataset.id));
+    list.innerHTML = '';
+    site.projects.forEach((p, i) => {
+      const li = tpl.content.firstElementChild.cloneNode(true);
+      li.dataset.id = p.id;
+      const det = $('details', li);
+      det.open = open.has(p.id) || i === openIndex;
+      const head = () => {
+        $('.ptitle', li).textContent = p.title || 'Untitled';
+        $('.pmeta', li).textContent = `${TIER[p.tier]} · ${p.kind}${p.hidden ? ' · hidden' : ''}`;
+      };
+      head();
+      li.querySelectorAll('[data-f]').forEach((el) => {
+        const k = el.dataset.f;
+        if (el.type === 'checkbox') el.checked = !!p[k];
+        else el.value = k === 'tags' ? p.tags.join(', ') : p[k] ?? '';
+        el.addEventListener(el.tagName === 'SELECT' || el.type === 'checkbox' ? 'change' : 'input', () => {
+          p[k] = el.type === 'checkbox' ? el.checked : k === 'tags' ? el.value.split(',').map((t) => t.trim()).filter(Boolean) : el.value;
+          head(); markDirty();
+        });
+      });
+      // links
+      const links = $('.links', li);
+      const drawLinks = () => {
+        links.innerHTML = '';
+        p.links.forEach((l, j) => {
+          const row = document.createElement('div');
+          row.className = 'linkrow';
+          row.innerHTML = '<input placeholder="Label" aria-label="Link label"><input placeholder="https://…" type="url" aria-label="Link URL"><button class="btn small" type="button" aria-label="Remove link">✕</button>';
+          const [lab, url] = row.querySelectorAll('input');
+          lab.value = l.label; url.value = l.url;
+          lab.oninput = () => { l.label = lab.value; markDirty(); };
+          url.oninput = () => { l.url = url.value; markDirty(); };
+          row.querySelector('button').onclick = () => { p.links.splice(j, 1); drawLinks(); markDirty(); };
+          links.appendChild(row);
+        });
+      };
+      drawLinks();
+      // image
+      const thumb = $('.thumb', li);
+      const drawImg = () => { thumb.innerHTML = p.image ? `<img src="/${p.image}" alt="">` : '<span>None</span>'; };
+      drawImg();
+      li.addEventListener('click', (e) => {
+        const act = e.target.closest('[data-act]')?.dataset.act;
+        if (act === 'addLink') { p.links.push({ label: '', url: '' }); drawLinks(); markDirty(); }
+        if (act === 'clearImg') { p.image = null; drawImg(); markDirty(); }
+        if (act === 'up' && i > 0) { site.projects.splice(i - 1, 0, site.projects.splice(i, 1)[0]); renderProjects(); markDirty(); }
+        if (act === 'down' && i < site.projects.length - 1) { site.projects.splice(i + 1, 0, site.projects.splice(i, 1)[0]); renderProjects(); markDirty(); }
+        if (act === 'del' && confirmDelete(li, p)) { site.projects.splice(i, 1); renderProjects(); markDirty(); }
+      });
+      $('[data-act="upload"]', li).addEventListener('change', async (e) => {
+        const f = e.target.files[0]; e.target.value = '';
+        if (!f) return;
+        try { say('Uploading…'); p.image = await upload(f, 1600); drawImg(); markDirty(); }
+        catch (err) { say(err.message, true); }
+      });
+      list.appendChild(li);
+    });
+  }
+  // Two-step delete: the first click arms the button, the second deletes.
+  function confirmDelete(li, p) {
+    const btn = $('[data-act="del"]', li);
+    if (btn.dataset.armed) return true;
+    btn.dataset.armed = '1';
+    btn.textContent = `Really delete "${p.title}"?`;
+    setTimeout(() => { delete btn.dataset.armed; btn.textContent = 'Delete'; }, 4000);
+    return false;
+  }
+  $('#add').addEventListener('click', () => {
+    site.projects.unshift({ id: 'new-' + Date.now().toString(36), title: 'New project', tier: 'major', kind: 'civic', summary: '', tags: [], links: [{ label: 'Code', url: '' }], image: null, art: 'none', hidden: true });
+    renderProjects(0);
+    markDirty();
+    $('input[data-f="title"]', list).select();
+  });
+
+  // ---- load + save ----
+  saveBtn.addEventListener('click', async () => {
+    saveBtn.disabled = true;
+    say('Saving…');
+    try {
+      const res = await fetch('/api/admin/site', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(site) });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(out.error || `Save failed (${res.status})`);
+      site = out; dirty = false;
+      renderProfile(); renderProjects();
+      say('Saved ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }));
+    } catch (err) {
+      saveBtn.disabled = false;
+      say(err.message, true);
+    }
+  });
+  (async () => {
+    say('Loading…');
+    try {
+      const res = await fetch('/api/admin/site');
+      if (!res.ok) throw new Error(`Couldn't load content (${res.status})`);
+      site = await res.json();
+      renderProfile(); renderProjects();
+      say(site.updatedAt ? 'Last saved ' + new Date(site.updatedAt).toLocaleString() : 'Showing the starter content. Save once to store it.');
+    } catch (err) { say(err.message, true); }
+  })();
+</script>

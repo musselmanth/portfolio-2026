@@ -1,0 +1,298 @@
+---
+// The climb: every visible "major" project, in order, as a waypoint on a trail drawn over a topo map.
+// The trail weaves between the cards (in a switchbacking gutter on phones), a hiker walks it as you
+// scroll, and an altimeter shows the elevation. The About section is the summit.
+import Waypoint from './Waypoint.astro';
+import SideTrail from './SideTrail.astro';
+const { projects, sideTrails = [] } = Astro.props;
+const PLACES = ['Lake Marie', 'Mirror Lake', 'Lookout Lake', 'Lakes Trail', 'Switchbacks', 'Talus field', 'The ridge', 'False summit'];
+const n = projects.length;
+// spread the side trails evenly along the climb
+const rows = projects.map((p, i) => ({ p, sides: [] }));
+sideTrails.forEach((s, j) => rows.length && rows[Math.floor((j * rows.length) / sideTrails.length)].sides.push(s));
+const elev = (i) => Math.round((10440 + (n > 1 ? (i * (11850 - 10440)) / (n - 1) : 0)) / 10) * 10;
+---
+<section class="trail band" id="trail">
+  <svg class="map" aria-hidden="true">
+    <g class="topo"></g>
+    <g class="trees"></g>
+    <path class="tread" />
+    <path class="base" />
+    <path class="walked" />
+    <g class="spurs"></g>
+    <g class="junctions"></g>
+    <g class="nodes"></g>
+    <g class="hiker">
+      <circle class="pulse" r="9" />
+      <circle class="halo" r="13" />
+      <circle class="dot" r="7" />
+    </g>
+  </svg>
+  <div class="altimeter" aria-hidden="true"><span class="tri">▲</span><b>10,400</b> ft</div>
+
+  <div class="wrap section-head">
+    <h2>The trail so far</h2>
+    <p>Things I've built in my free time, mostly for Wyoming nonprofits and neighbors, plus a couple of games. Side trails are smaller projects, team builds and a few from my time at Turing.</p>
+  </div>
+  <div class="wrap stops">
+    {rows.map(({ p, sides }, i) => (
+      <div class={`row${i % 2 ? ' flip' : ''}`}>
+        <Waypoint project={p} place={PLACES[i % PLACES.length]} elevation={elev(i)} />
+        {sides.length > 0 && <div class="sides">{sides.map((s) => <SideTrail project={s} dir={i % 2 ? 'left' : 'right'} />)}</div>}
+      </div>
+    ))}
+  </div>
+  <p class="wrap trailend">Summit ahead, 12,013 ft ↓</p>
+</section>
+
+<style>
+  .trail { position: relative; background: linear-gradient(var(--forest) 0, var(--spruce) 260px); overflow: clip; }
+  .section-head, .stops, .trailend { position: relative; }
+  .map { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .map :global(.topo path) { fill: none; stroke: rgba(233, 240, 234, 0.055); stroke-width: 1.2; }
+  .map :global(.topo path.index) { stroke: rgba(233, 240, 234, 0.1); stroke-width: 1.6; }
+  .map :global(.topo text) { fill: rgba(233, 240, 234, 0.22); font: 700 11px var(--font); paint-order: stroke; stroke: var(--spruce); stroke-width: 5px; }
+  .map :global(.trees use) { fill: #1f3d31; }
+  .tread { fill: none; stroke: rgba(0, 0, 0, 0.28); stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; }
+  .base { fill: none; stroke: rgba(243, 230, 196, 0.38); stroke-width: 2.5; stroke-dasharray: 1 9; stroke-linecap: round; }
+  .walked { fill: none; stroke: var(--glow); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 6px rgba(243, 154, 107, 0.55)); }
+  .map :global(.spurs path) { stroke: rgba(243, 230, 196, 0.45); stroke-width: 2.5; stroke-dasharray: 1 7; stroke-linecap: round; }
+  .map :global(.spurs .branch) { fill: none; stroke: rgba(243, 230, 196, 0.4); stroke-width: 2.5; stroke-dasharray: 6 6; stroke-linecap: round; }
+  .map :global(.junction) { fill: var(--spruce); stroke: rgba(243, 230, 196, 0.5); stroke-width: 2; transition: fill 0.4s; }
+  .map :global(.junction.reached) { fill: var(--cream); }
+  .map :global(.node) { fill: var(--spruce); stroke: rgba(243, 230, 196, 0.5); stroke-width: 2.5; transition: fill 0.4s, stroke 0.4s; }
+  .map :global(.node.reached) { fill: var(--glow); stroke: var(--cream); }
+  .hiker .dot { fill: var(--cream); stroke: var(--glow); stroke-width: 3; }
+  .hiker .halo { fill: rgba(243, 154, 107, 0.18); }
+  .hiker .pulse { fill: none; stroke: var(--glow); stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: pulse 2s ease-out infinite; }
+  @keyframes pulse { from { transform: scale(1); opacity: 0.9; } to { transform: scale(3); opacity: 0; } }
+
+  .altimeter { position: absolute; z-index: 3; left: 0; top: 0; display: flex; align-items: baseline; gap: 6px; padding: 5px 12px 4px; border-radius: 999px; background: rgba(8, 16, 13, 0.85); border: 1px solid rgba(243, 154, 107, 0.5); color: var(--muted); font-size: 13px; font-weight: 600; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.3s; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35); }
+  .altimeter.on { opacity: 1; }
+  .altimeter b { color: var(--ink); font-size: 15px; font-variant-numeric: tabular-nums; }
+  .tri { color: var(--glow); font-size: 11px; }
+
+  .stops { display: grid; gap: clamp(72px, 9vw, 120px); }
+  /* each row: a waypoint, the trail beside it, and any side trails in the open space beyond */
+  .row { display: grid; grid-template-columns: minmax(0, 580px) minmax(0, 1fr); align-items: start; }
+  .row.flip { grid-template-columns: minmax(0, 1fr) minmax(0, 580px); }
+  .row.flip > :global(.wp) { grid-column: 2; grid-row: 1; }
+  .sides { display: grid; gap: 28px; align-self: center; padding: 40px 0 0 128px; }
+  .row.flip .sides { grid-column: 1; grid-row: 1; padding: 40px 128px 0 0; }
+  /* signs face the trail: on left-hand cards the trail runs down the right side */
+  .row:not(.flip) > :global(.wp) { display: flex; flex-direction: column; }
+  .row:not(.flip) > :global(.wp .sign) { align-self: flex-end; margin: 0 22px 0 0; }
+  .trailend { margin-top: 64px; text-align: center; color: var(--cream); font-weight: 800; }
+
+  /* phones: a gutter on the left for the trail to switchback up */
+  @media (max-width: 760px) {
+    .stops, .trailend { padding-left: 34px; }
+    .row, .row.flip { grid-template-columns: minmax(0, 1fr); }
+    .row.flip > :global(.wp) { grid-column: 1; }
+    .sides, .row.flip .sides { grid-column: 1; grid-row: 2; padding: 36px 0 0 22px; gap: 24px; }
+    .row > :global(.wp .sign), .row:not(.flip) > :global(.wp .sign) { align-self: flex-start; margin: 0 0 0 10px; }
+    .section-head { padding-left: 0; }
+    .altimeter { transform-origin: 0 0; padding: 3px 9px 2px; font-size: 11px; gap: 4px; }
+    .altimeter b { font-size: 12px; }
+    .tri { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .hiker .pulse { animation: none; opacity: 0; } }
+</style>
+
+<script>
+  const trail = document.querySelector('.trail');
+  if (trail) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = trail.querySelector('.map');
+    const topo = svg.querySelector('.topo'), trees = svg.querySelector('.trees'), nodesG = svg.querySelector('.nodes'), spurs = svg.querySelector('.spurs'), juncG = svg.querySelector('.junctions');
+    const tread = svg.querySelector('.tread'), base = svg.querySelector('.base'), walked = svg.querySelector('.walked');
+    const hiker = svg.querySelector('.hiker'), alt = trail.querySelector('.altimeter'), altNum = alt.querySelector('b');
+    const stops = [...trail.querySelectorAll('.wp')], rowsEl = [...trail.querySelectorAll('.row')], sideEls = [...trail.querySelectorAll('.st')];
+    let junctions = [];
+    const START = 10400, SUMMIT = 12013;
+    let total = 0, nodes = [], narrow = false;
+
+    // position relative to the trail section, ignoring the reveal transforms
+    const pos = (el) => {
+      let x = 0, y = 0;
+      for (let e = el; e && e !== trail; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
+      return { x, y, w: el.offsetWidth, h: el.offsetHeight };
+    };
+    // smooth curve through points (Catmull-Rom as cubic Béziers)
+    const smooth = (pts) => {
+      let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+        const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+        const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+        d += ` C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+      }
+      return d;
+    };
+
+    function route() {
+      const W = trail.offsetWidth, H = trail.offsetHeight;
+      narrow = W <= 760;
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      const head = pos(trail.querySelector('.section-head'));
+      const cards = stops.map((s) => pos(s));
+      const end = pos(trail.querySelector('.trailend'));
+
+      // Each waypoint's node sits beside its sign, on the card's open side. The trail runs down that
+      // side, then crosses to the next card's open side in the gap between them. On phones it
+      // switchbacks up a gutter on the left.
+      const side = (c, i) => (narrow ? 17 : i % 2 === 0 ? Math.min(W - 36, c.x + c.w + 56) : Math.max(36, c.x - 56));
+      const anchors = cards.map((c, i) => [side(c, i), c.y + 34]);
+      const startPt = narrow ? [17, head.y + head.h + 18] : [W / 2, head.y + head.h + 24];
+      const endPt = narrow ? [17, end.y - 10] : [W / 2, end.y - 14];
+      const key = [startPt, ...anchors, endPt];
+      const pts = [startPt];
+      if (narrow) {
+        for (let i = 1; i < key.length; i++) {
+          const [, y0] = key[i - 1], [x1, y1] = key[i];
+          const n = Math.max(1, Math.round((y1 - y0) / 95));
+          for (let k = 1; k < n; k++) pts.push([k % 2 ? 5 : 29, y0 + ((y1 - y0) * k) / n]);
+          pts.push([x1, y1]);
+        }
+      } else {
+        cards.forEach((c, i) => {
+          const rowBox = pos(rowsEl[i]);
+          const x = anchors[i][0], bottom = Math.max(c.y + c.h, rowBox.y + rowBox.h), sway = i % 2 ? -14 : 14;
+          pts.push(anchors[i]);
+          pts.push([x + sway, c.y + (bottom - c.y) * 0.5]);
+          pts.push([x, bottom - 20]);
+          const next = cards[i + 1];
+          const gapY = next ? (bottom + next.y) / 2 : (bottom + endPt[1]) / 2;
+          const nx = next ? side(next, i + 1) : endPt[0];
+          pts.push([(x + nx) / 2, gapY]);
+        });
+        pts.push(endPt);
+      }
+      const d = smooth(pts);
+      for (const p of [tread, base, walked]) p.setAttribute('d', d);
+      total = walked.getTotalLength();
+      walked.style.strokeDasharray = `${total}`;
+
+      // where along the path each anchor sits (nearest sample), and its elevation
+      const samples = [];
+      for (let L = 0; L <= total; L += 4) { const p = walked.getPointAtLength(L); samples.push([L, p.x, p.y]); }
+      const lengthAt = ([x, y]) => samples.reduce((b, s) => ((s[1] - x) ** 2 + (s[2] - y) ** 2 < (b[1] - x) ** 2 + (b[2] - y) ** 2 ? s : b))[0];
+      nodes = key.map((pt, i) => ({
+        pt,
+        L: i === 0 ? 0 : i === key.length - 1 ? total : lengthAt(pt),
+        elev: i === 0 ? START : i === key.length - 1 ? SUMMIT : +stops[i - 1].dataset.elev,
+      }));
+      nodesG.innerHTML = nodes.slice(1, -1).map((n) => `<circle class="node" cx="${n.pt[0]}" cy="${n.pt[1]}" r="7"/>`).join('');
+      // short paths from each node to its sign
+      let spurHTML = narrow ? '' : stops.map((st, i) => {
+        const sg = pos(st.querySelector('.sign')), [x, y] = anchors[i];
+        const sx = x > sg.x + sg.w ? sg.x + sg.w : sg.x;
+        return `<path d="M${x} ${y} L${sx} ${(sg.y + sg.h / 2).toFixed(1)}"/>`;
+      }).join('');
+      // side trails: a dashed branch from the main trail out to each side-trail card
+      const lengthAtY = (y) => {
+        let lo = 0, hi = total;
+        for (let k = 0; k < 18; k++) { const mid = (lo + hi) / 2; walked.getPointAtLength(mid).y < y ? (lo = mid) : (hi = mid); }
+        return lo;
+      };
+      junctions = sideEls.map((el) => {
+        const b = pos(el), sg = pos(el.querySelector('.arrow')), y = sg.y + sg.h / 2;
+        const L = lengthAtY(y), p = walked.getPointAtLength(L);
+        const ex = b.x > p.x ? b.x : b.x + b.w, mx = (p.x + ex) / 2;
+        spurHTML += `<path class="branch" d="M${p.x.toFixed(1)} ${p.y.toFixed(1)} C${mx.toFixed(1)} ${(p.y + 18).toFixed(1)} ${mx.toFixed(1)} ${(y - 10).toFixed(1)} ${ex.toFixed(1)} ${y.toFixed(1)}"/>`;
+        return { L, x: p.x, y: p.y };
+      });
+      spurs.innerHTML = spurHTML;
+      juncG.innerHTML = junctions.map((j) => `<rect class="junction" x="${(j.x - 5).toFixed(1)}" y="${(j.y - 5).toFixed(1)}" width="10" height="10" transform="rotate(45 ${j.x.toFixed(1)} ${j.y.toFixed(1)})"/>`).join('');
+
+      // contour lines across the slope, with an index line and label every fifth
+      let topoHTML = '';
+      const gap = narrow ? 30 : 36, count = Math.ceil(H / gap) + 2;
+      for (let i = 0; i < count; i++) {
+        const y0 = i * gap - gap;
+        let line = '';
+        for (let x = -20; x <= W + 20; x += 24) {
+          const y = y0 + 11 * Math.sin(x / 190 + i * 0.55) + 6 * Math.sin(x / 71 + i * 1.7) + 4 * Math.sin(x / 33 - i);
+          line += `${x === -20 ? 'M' : 'L'}${x} ${y.toFixed(1)}`;
+        }
+        const index = i % 5 === 0;
+        topoHTML += `<path class="${index ? 'index' : ''}" d="${line}"/>`;
+        if (index && i > 0 && !narrow && !(y0 > head.y - 20 && y0 < head.y + head.h + 20)) {
+          const ft = Math.round((START + ((y0 / H) * (SUMMIT - START))) / 40) * 40;
+          const lx = narrow ? W - 70 : (i / 5) % 2 ? W - 120 : 40;
+          topoHTML += `<text x="${lx}" y="${(y0 - 4).toFixed(0)}">${ft.toLocaleString('en-US')}</text>`;
+        }
+      }
+      topo.innerHTML = topoHTML;
+
+      // a few trees along the trail where there's room (desktop only)
+      let treeHTML = '';
+      if (!narrow) {
+        const boxes = cards.concat(sideEls.map((el) => pos(el))).map((c) => [c.x - 20, c.y - 40, c.x + c.w + 20, c.y + c.h + 20]).concat([[head.x - 20, head.y - 20, head.x + head.w, head.y + head.h + 10]]);
+        let seed = 7;
+        const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+        for (let L = 60; L < total - 60; L += 70) {
+          const p = walked.getPointAtLength(L), side = rnd() < 0.5 ? -1 : 1;
+          const x = p.x + side * (26 + rnd() * 30), y = p.y + (rnd() - 0.5) * 20, h = 18 + rnd() * 20;
+          if (x < 10 || x > W - 10 || boxes.some(([a, b, c, e]) => x > a && x < c && y > b && y < e)) continue;
+          treeHTML += `<use href="#tree" x="${(x - h / 6).toFixed(0)}" y="${(y - h).toFixed(0)}" width="${(h / 3).toFixed(0)}" height="${h.toFixed(0)}"/>`;
+        }
+      }
+      trees.innerHTML = treeHTML;
+      progress();
+    }
+
+    function progress() {
+      if (!total) return;
+      const r = trail.getBoundingClientRect();
+      // the hiker sits at 60% of the screen height
+      const target = innerHeight * 0.6 - r.top;
+      let L = 0;
+      if (target > 0) {
+        // walk the path to find the point at that height
+        let lo = 0, hi = total;
+        for (let k = 0; k < 18; k++) { const mid = (lo + hi) / 2; walked.getPointAtLength(mid).y < target ? (lo = mid) : (hi = mid); }
+        L = lo;
+      }
+      walked.style.strokeDashoffset = `${total - L}`;
+      const p = walked.getPointAtLength(L);
+      hiker.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`);
+      const marks = svg.querySelectorAll('.node');
+      let elev = START;
+      for (let i = 1; i < nodes.length; i++) {
+        const a = nodes[i - 1], b = nodes[i];
+        if (L <= b.L) { elev = a.elev + (b.elev - a.elev) * ((L - a.L) / (b.L - a.L || 1)); break; }
+        elev = b.elev;
+      }
+      nodes.slice(1, -1).forEach((n, i) => marks[i]?.classList.toggle('reached', L >= n.L - 2));
+      svg.querySelectorAll('.junction').forEach((el, i) => el.classList.toggle('reached', L >= junctions[i].L - 2));
+      altNum.textContent = (Math.round(elev / 10) * 10).toLocaleString('en-US');
+      // desktop: beside the hiker; phones: turned sideways, running up the gutter above the hiker
+      alt.style.transform = narrow
+        ? `translate(${(p.x - 11).toFixed(0)}px, ${(p.y - 22).toFixed(0)}px) rotate(-90deg)`
+        : `translate(${(p.x + 20).toFixed(0)}px, ${(p.y - 14).toFixed(0)}px)`;
+      alt.classList.toggle('on', r.top < innerHeight * 0.6 && r.bottom > innerHeight * 0.6);
+    }
+
+    const router = new ResizeObserver(() => requestAnimationFrame(route));
+    router.observe(trail);
+    let ticking = false;
+    addEventListener('scroll', () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => { ticking = false; progress(); });
+    }, { passive: true });
+  }
+
+  // Reveal anything marked .reveal (here and in later sections) as it scrolls into view.
+  const seen = new IntersectionObserver(
+    (entries) => entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('in');
+      e.target.dispatchEvent(new CustomEvent('arrive'));
+      seen.unobserve(e.target);
+    }),
+    { threshold: 0.2 },
+  );
+  document.querySelectorAll('.reveal').forEach((el) => seen.observe(el));
+</script>

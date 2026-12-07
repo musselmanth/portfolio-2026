@@ -1,0 +1,306 @@
+{
+  "profile": {
+    "name": "Tom Musselman",
+    "tagline": "I build small, useful tools that make civic engagement in Wyoming a little easier. And puzzle games, for fun.",
+    "about": [
+      "By day I work in finance. In my free time I build things for Wyoming nonprofits and neighbors, like tools that show you who's on your ballot, who represents you, and what happened on election night.",
+      "I learned to code at Turing School and stuck with it because it feels like solving a puzzle. It's the same reason I love crosswords and keep making puzzle games.",
+      "I live in Laramie. When I'm not at a computer, I'm probably camping, skiing, or out in the Snowy Range."
+    ],
+    "ctaTitle": "Have an idea?",
+    "ctaText": "I love working with Wyoming nonprofits, and I usually volunteer my time. If you have a project that would make it easier for people to get involved in their community, I'd love to hear about it.",
+    "headshot": null,
+    "email": "tmusselman@gmail.com",
+    "github": "https://github.com/musselmanth",
+    "linkedin": "https://www.linkedin.com/in/tmussel"
+  },
+  "projects": [
+    {
+      "id": "wyofile-election-guide",
+      "title": "WyoFile Election Guide",
+      "tier": "major",
+      "kind": "civic",
+      "summary": "A voter guide for every federal and state race in Wyoming, built for WyoFile, a Wyoming nonprofit. Find your district on a map, compare candidates side by side, and read about each race.",
+      "tags": [
+        "Next.js",
+        "OpenLayers",
+        "Census district maps"
+      ],
+      "links": [
+        {
+          "label": "Visit the 2026 guide",
+          "url": "https://projects.wyofile.com/election-guide-2026/"
+        },
+        {
+          "label": "Code",
+          "url": "https://github.com/wyofile/election-guide-2026"
+        }
+      ],
+      "image": null,
+      "art": "wyoming",
+      "hidden": false
+    },
+    {
+      "id": "find-my-legislator",
+      "title": "Find My Legislator",
+      "tier": "major",
+      "kind": "civic",
+      "summary": "Type in a Wyoming address to see your state House and Senate legislators. Any website can add it with one line of code (there's a WordPress plugin too), and it updates itself every night.",
+      "tags": [
+        "Cloudflare Workers",
+        "KV",
+        "Census TIGER maps",
+        "WordPress"
+      ],
+      "links": [
+        {
+          "label": "Demo and embed code",
+          "url": "https://find-my-legislator.tommusselman.com/"
+        },
+        {
+          "label": "Code",
+          "url": "https://github.com/musselmanth/find-my-legislator"
+        }
+      ],
+      "image": null,
+      "art": "legislator",
+      "hidden": false
+    },
+    {
+      "id": "albany-ballot-beaver",
+      "title": "Albany Ballot Beaver",
+      "tier": "major",
+      "kind": "civic",
+      "summary": "Election night results for Albany County, Wyoming, with no refreshing. A beaver checks the county clerk's site every two minutes and shows each race as votes come in.",
+      "tags": [
+        "Next.js",
+        "Cloudflare Worker"
+      ],
+      "links": [
+        {
+          "label": "Visit albanyballotbeaver.com",
+          "url": "https://albanyballotbeaver.com/"
+        },
+        {
+          "label": "Replay the 2024 results",
+          "url": "https://albanyballotbeaver.com/?demo=sample"
+        },
+        {
+          "label": "Code",
+          "url": "https://github.com/musselmanth/eager-beaver"
+        }
+      ],
+      "image": null,
+      "art": "beaver",
+      "hidden": false
+    },
+    {
+      "id": "portfolio-rebalancer",
+      "title": "Portfolio Rebalancer",
+      "tier": "major",
+      "kind": "tool",
+      "summary": "Tell it what you own and what you want to own, and it works out the fewest trades to get there. It can read a Fidelity file, and nothing leaves your browser.",
+      "tags": [
+        "JavaScript",
+        "Vite"
+      ],
+      "links": [
+        {
+          "label": "Try it",
+          "url": "https://musselmanth.github.io/portfolio-rebalancer/"
+        },
+        {
+          "label": "Code",
+          "url": "https://github.com/musselmanth/portfolio-rebalancer"
+        }
+      ],
+      "image": null,
+      "art": "rebalance",
+      "hidden": false
+    },
+    {
+      "id": "parcels",
+      "title": "Parcels",
+      "tier": "major",
+      "kind": "game",
+      "summary": "A hex-tile logic puzzle. Split the board into groups of three touching tiles, where the shapes, colors and counts are all the same or all different. Every board has one answer. Try one right here.",
+      "tags": [
+        "JavaScript",
+        "SVG",
+        "Puzzle generator"
+      ],
+      "links": [
+        {
+          "label": "Play at parcelsgame.com",
+          "url": "https://parcelsgame.com/"
+        },
+        {
+          "label": "Code",
+          "url": "https://github.com/musselmanth/parcels"
+        }
+      ],
+      "image": null,
+      "art": "parcels",
+      "hidden": false
+    },
+    {
+      "id": "radgammon",
+      "title": "Radgammon",
+      "tier": "major",
+      "kind": "game",
+      "summary": "Play backgammon online with a friend, with an 80s look. No accounts: start a game, share the code, and play. You can install it on your phone, too.",
+      "tags": [
+        "Durable Objects",
+        "WebSockets",
+        "PWA"
+      ],
+      "links": [
+        {
+          "label": "Play at radgammon.com",
+          "url": "https://radgammon.com/"
+        },
+        {
+          "label": "Code",
+          "url": "https://github.com/musselmanth/radgammon"
+        }
+      ],
+      "image": null,
+      "art": "radgammon",
+      "hidden": false
+    },
+    {
+      "id": "nicholas-jesse",
+      "title": "Nicholas Jesse for Laramie",
+      "tier": "minor",
+      "kind": "civic",
+      "summary": "A campaign website for Nicholas Jesse's run for Laramie City Council.",
+      "tags": [
+        "Next.js"
+      ],
+      "links": [
+        {
+          "label": "Site",
+          "url": "https://nicholasjesseforlaramie.com/"
+        },
+        {
+          "label": "GitHub",
+          "url": "https://github.com/musselmanth/nicholas-jesse-for-laramie"
+        }
+      ],
+      "image": null,
+      "art": "none",
+      "hidden": false
+    },
+    {
+      "id": "re-sip-e",
+      "title": "Re-sip-e",
+      "tier": "minor",
+      "kind": "tool",
+      "summary": "A recipe book for bartenders, built with a team of seven at Turing. I worked on the back end.",
+      "tags": [
+        "Rails",
+        "GraphQL",
+        "React"
+      ],
+      "links": [
+        {
+          "label": "Demo",
+          "url": "https://re-sip-e.netlify.app/"
+        },
+        {
+          "label": "Back end",
+          "url": "https://github.com/re-sip-e/re-sip-e_be"
+        },
+        {
+          "label": "Front end",
+          "url": "https://github.com/re-sip-e/re-sip-e_fe"
+        }
+      ],
+      "image": null,
+      "art": "none",
+      "hidden": false
+    },
+    {
+      "id": "en-root",
+      "title": "En Root",
+      "tier": "minor",
+      "kind": "tool",
+      "summary": "A garden planner that suggests native plants for where you live.",
+      "tags": [
+        "Rails"
+      ],
+      "links": [
+        {
+          "label": "Back end",
+          "url": "https://github.com/demeter-project/demeter-be"
+        },
+        {
+          "label": "Front end",
+          "url": "https://github.com/demeter-project/demeter-fe"
+        }
+      ],
+      "image": null,
+      "art": "none",
+      "hidden": false
+    },
+    {
+      "id": "viewing-party",
+      "title": "Viewing Party",
+      "tier": "minor",
+      "kind": "tool",
+      "summary": "An app for planning movie nights with friends.",
+      "tags": [
+        "Rails",
+        "Bootstrap"
+      ],
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/musselmanth/viewing_party_lite"
+        }
+      ],
+      "image": null,
+      "art": "none",
+      "hidden": false
+    },
+    {
+      "id": "ruby-battleship",
+      "title": "Ruby Battleship",
+      "tier": "minor",
+      "kind": "game",
+      "summary": "Battleship against the computer, played in the terminal.",
+      "tags": [
+        "Ruby"
+      ],
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/musselmanth/battleship_2207"
+        }
+      ],
+      "image": null,
+      "art": "none",
+      "hidden": false
+    },
+    {
+      "id": "escape-room",
+      "title": "Escape Room Projector Control",
+      "tier": "minor",
+      "kind": "tool",
+      "summary": "A Raspberry Pi script that connects an escape room's buttons to its projector, with easy instructions for the staff.",
+      "tags": [
+        "Python",
+        "Raspberry Pi"
+      ],
+      "links": [
+        {
+          "label": "GitHub",
+          "url": "https://github.com/musselmanth/mustache-thief"
+        }
+      ],
+      "image": null,
+      "art": "none",
+      "hidden": false
+    }
+  ]
+}

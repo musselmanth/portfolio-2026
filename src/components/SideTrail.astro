@@ -1,0 +1,25 @@
+---
+// A smaller project, branching off the main trail: a compact card with a pointed junction sign.
+const { project: p, dir = 'right' } = Astro.props;
+---
+<article class={`st reveal ${dir}`} id={p.id}>
+  <div class="arrow"><span>Side trail</span><b>{p.title}</b></div>
+  <p>{p.summary}</p>
+  {p.tags.length > 0 && <ul class="tags">{p.tags.map((t) => <li>{t}</li>)}</ul>}
+  <div class="links">{p.links.map((l) => <a href={l.url}>{l.label} <span aria-hidden="true">↗</span></a>)}</div>
+</article>
+<style>
+  .st { position: relative; background: rgba(22, 48, 39, 0.92); border: 1px dashed rgba(243, 230, 196, 0.25); border-radius: 14px; padding: 0 18px 14px; display: flex; flex-direction: column; backdrop-filter: blur(2px); }
+  /* the sign points away from the main trail */
+  .arrow { align-self: flex-start; margin: -1px 0 12px -19px; background: var(--sign); color: var(--cream); padding: 7px 26px 6px 18px; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%); border-radius: 14px 0 0 0; display: grid; }
+  .left .arrow { align-self: flex-end; margin: -1px -19px 12px 0; padding: 7px 18px 6px 26px; clip-path: polygon(14px 0, 100% 0, 100% 100%, 14px 100%, 0 50%); border-radius: 0 14px 0 0; text-align: right; }
+  .arrow span { font-size: 11px; font-weight: 700; opacity: 0.75; line-height: 1.2; }
+  .arrow b { font-size: 16px; font-weight: 900; line-height: 1.2; }
+  p { margin: 0 0 10px; font-size: 14.5px; line-height: 1.5; color: var(--muted); }
+  .tags { margin-bottom: 8px; }
+  .tags li { font-size: 12px; }
+  .links { display: flex; flex-wrap: wrap; gap: 0 16px; }
+  .links a { font-weight: 800; font-size: 14px; text-decoration: none; color: var(--cream); padding: 9px 0; }
+  .links a:hover { text-decoration: underline; }
+  @media (max-width: 760px) { .left .arrow { align-self: flex-start; margin: -1px 0 12px -19px; padding: 7px 26px 6px 18px; clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%); border-radius: 14px 0 0 0; text-align: left; } }
+</style>

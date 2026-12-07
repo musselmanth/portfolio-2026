@@ -1,0 +1,124 @@
+---
+// The opening scene: Medicine Bow Peak and Sugarloaf over Lake Marie. The ridge, gullies and trees are
+// drawn by src/scripts/scene.js; the sky colours follow the time of day in Laramie.
+const { profile } = Astro.props;
+---
+<section class="hero" id="top">
+  <svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" style="stop-color:var(--sky-bot)" /><stop offset="1" style="stop-color:var(--sky-top)" />
+      </linearGradient>
+      <radialGradient id="halo">
+        <stop offset="0" stop-color="#fff" stop-opacity=".45" /><stop offset="1" stop-color="#fff" stop-opacity="0" />
+      </radialGradient>
+      <symbol id="tree" viewBox="0 0 40 120"><path d="M20 0L28 30H24L33 60H27L38 95H22V120H18V95H2L13 60H7L16 30H12Z" /></symbol>
+    </defs>
+    <g class="layer" data-d="2" id="stars" style="opacity:var(--stars)"></g>
+    <g class="layer" data-d="4"><g id="orb">
+      <circle r="90" fill="url(#halo)" />
+      <circle id="orbDisc" r="30" fill="#fff6dc" />
+    </g></g>
+    <g class="layer" data-d="8">
+      <path style="fill:var(--far)" d="M-120 520L0 480 90 440 180 468 300 410 420 452 520 425 640 470 900 470 1180 380 1280 340 1380 392 1480 362 1600 405 1720 430V900H-120Z" />
+    </g>
+    <!-- Sugarloaf, behind the saddle to the northeast -->
+    <g class="layer" data-d="11">
+      <path style="fill:var(--rock)" d="M1060 500L1150 450 1230 390 1290 348 1330 330 1362 328 1398 344 1460 382 1540 430 1720 500V900H1060Z" />
+      <path style="fill:var(--shade)" d="M1362 328 1398 344 1460 382 1540 430 1720 500V900H1400L1380 600 1366 450Z" />
+      <path style="fill:var(--shade);opacity:.45" d="M1290 348 1330 330 1306 440 1270 540 1262 450Z" />
+      <path fill="#fff" opacity=".9" d="M1352 330 1370 330 1366 380 1358 420 1352 380Z" />
+    </g>
+    <!-- Medicine Bow Peak -->
+    <g class="layer" data-d="14">
+      <path style="fill:var(--rock)" d="M-120 640L140 560 260 520 360 472 470 432 560 362 620 334 700 302 760 286 820 302 880 290 960 322 1040 362 1120 402 1200 432 1300 470 1420 500 1720 530V900H-120Z" />
+      <path style="fill:var(--shade)" d="M760 286 820 302 880 290 960 322 1040 362 1120 402 1200 432 1300 470 1420 500 1720 530V900H880L850 600 815 430Z" />
+      <path style="fill:var(--shade);opacity:.55" d="M470 432 560 362 520 560 430 700ZM620 334 700 302 650 520 600 640Z" />
+      <g stroke="var(--shade)" stroke-width="3" opacity=".6" fill="none">
+        <path d="M580 360 570 520M640 330 625 560M700 305 690 470M730 296 735 520M520 400 505 600M410 455 400 640" />
+      </g>
+      <g fill="#fff" opacity=".9">
+        <path d="M818 304 840 300 836 380 826 450 818 380Z" /><path d="M955 322 985 338 972 420 960 470 952 400Z" />
+        <path d="M1110 400 1140 414 1128 470 1112 500Z" /><path d="M690 306 706 302 700 360 692 400Z" />
+      </g>
+    </g>
+    <g class="layer" data-d="22">
+      <path style="fill:var(--ridge)" d="M-120 720Q200 640 420 682T820 690T1220 668T1720 700V900H-120Z" />
+      <g id="treesBack" style="fill:var(--ridge)"></g>
+      <path fill="url(#lake)" opacity=".9" d="M170 742Q800 712 1430 744Q1300 796 800 804Q300 800 170 742Z" />
+      <g stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"><path d="M420 756h120M760 770h200M1080 760h90M600 785h80" /></g>
+    </g>
+    <g class="layer" data-d="34">
+      <g id="treesFront" style="fill:var(--forest)"></g>
+      <rect x="-120" y="880" width="1840" height="40" style="fill:var(--forest)" />
+    </g>
+  </svg>
+  <canvas id="snow" aria-hidden="true"></canvas>
+
+  <div class="intro">
+    <h1>{profile.name}</h1>
+    {profile.tagline && <p>{profile.tagline}</p>}
+    <div class="btns">
+      <a class="btn primary" href="#trail">Start the hike ↓</a>
+      <a class="btn" href="#contact">Have an idea?</a>
+    </div>
+  </div>
+
+  {(profile.github || profile.linkedin) && (
+    <nav class="social" aria-label="Elsewhere">
+      {profile.github && (
+        <a href={profile.github} aria-label="GitHub" title="GitHub">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        </a>
+      )}
+      {profile.linkedin && (
+        <a href={profile.linkedin} aria-label="LinkedIn" title="LinkedIn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg>
+        </a>
+      )}
+    </nav>
+  )}
+
+  <div class="clock">
+    <output for="hour"><span id="clockWhere">Laramie</span><span class="sep" aria-hidden="true"></span><span id="clockWhen"></span></output>
+    <input id="hour" type="range" min="0" max="24" step="0.25" aria-label="Time of day in the scene" />
+    <button id="now" type="button" hidden>Now</button>
+  </div>
+</section>
+
+<style>
+  .hero { position: relative; height: 100svh; min-height: 600px; max-height: 1100px; overflow: hidden; background: linear-gradient(var(--sky-top), var(--sky-bot) 62%); }
+  .scene, canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  canvas { pointer-events: none; }
+  .layer { will-change: transform; }
+  .intro { position: absolute; z-index: 2; top: clamp(28px, 8vh, 96px); left: max(5vw, 20px); right: max(5vw, 20px); max-width: 620px; color: #fff; isolation: isolate; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 2px 24px rgba(0, 0, 0, 0.35); }
+  /* a soft shadow behind the words so they read against any sky */
+  .intro::before { content: ''; position: absolute; z-index: -1; inset: -70px -90px -60px -140px; background: radial-gradient(closest-side, rgba(6, 12, 24, 0.2), transparent); pointer-events: none; }
+  h1 { font-weight: 900; font-size: clamp(46px, 8vw, 96px); line-height: 0.95; margin: 0 0 14px; letter-spacing: -0.02em; }
+  .intro p { font-size: clamp(17px, 2vw, 20px); margin: 0 0 20px; max-width: 34ch; font-weight: 600; }
+  .intro .btn { background: rgba(8, 16, 26, 0.42); backdrop-filter: blur(6px); border-color: rgba(255, 255, 255, 0.4); color: #fff; text-shadow: none; }
+  .intro .btn:hover { background: rgba(8, 16, 26, 0.6); }
+  .intro .btn.primary { background: var(--cream); color: #3a2412; border-color: transparent; }
+  .social { position: absolute; z-index: 3; top: 16px; right: max(3vw, 14px); display: flex; gap: 8px; }
+  .social a { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; color: #fff; background: rgba(8, 14, 22, 0.45); backdrop-filter: blur(6px); border: 1px solid rgba(255, 255, 255, 0.3); transition: background 0.2s, transform 0.2s; }
+  .social a:hover { background: rgba(8, 14, 22, 0.7); transform: translateY(-2px); }
+  .social a:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
+  .social svg { width: 20px; height: 20px; fill: currentColor; }
+  .clock { position: absolute; z-index: 3; right: max(3vw, 14px); bottom: 18px; display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 16px; border-radius: 999px; background: rgba(8, 14, 22, 0.55); backdrop-filter: blur(8px); color: #fff; font-size: 14px; font-weight: 600; }
+  .clock output { white-space: nowrap; min-width: 10.5em; }
+  .sep { display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: 0.7; margin: 0 0.6em; vertical-align: middle; }
+  .clock input { width: clamp(110px, 18vw, 200px); accent-color: var(--glow); height: 28px; }
+  .clock button { min-height: 32px; padding: 0 12px; border-radius: 999px; border: 0; background: var(--cream); color: #3a2412; font: 800 13px var(--font); cursor: pointer; }
+  .clock button[hidden] { display: none; }
+  /* tall screens: drop the scene so the peak shows below the title */
+  @media (max-aspect-ratio: 4/5) { .scene { inset: auto 0 0 0; height: 78%; } }
+  @media (max-width: 700px) {
+    .clock { left: 14px; right: 14px; justify-content: space-between; }
+    .clock input { flex: 1; }
+  }
+</style>
+
+<script>
+  import { startScene } from '../scripts/scene.js';
+  startScene(document.querySelector('.hero'));
+</script>

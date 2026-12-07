@@ -1,0 +1,47 @@
+---
+import Wyoming from './art/Wyoming.astro';
+import Legislator from './art/Legislator.astro';
+import Beaver from './art/Beaver.astro';
+import Rebalance from './art/Rebalance.astro';
+import Parcels from './art/Parcels.astro';
+import Radgammon from './art/Radgammon.astro';
+import { mediaUrl } from '../lib/content.js';
+const { project: p, place, elevation } = Astro.props;
+const ARTS = { wyoming: Wyoming, legislator: Legislator, beaver: Beaver, rebalance: Rebalance, parcels: Parcels, radgammon: Radgammon };
+const Art = ARTS[p.art];
+const KIND = { civic: 'Civic', game: 'Game', tool: 'Tool' };
+---
+<article class={`wp reveal kind-${p.kind} art-${p.art}`} id={p.id} data-elev={elevation}>
+  <div class="sign">
+    <b>{p.title}</b>
+    <span>{KIND[p.kind]}<i class="dot" aria-hidden="true"></i><span class="sr"> · </span>{elevation.toLocaleString('en-US')} ft<i class="dot" aria-hidden="true"></i><span class="sr"> · </span>{place}</span>
+  </div>
+  <div class="card">
+    {p.image ? (
+      <div class="art"><img src={mediaUrl(p.image)} alt={`Screenshot of ${p.title}`} loading="lazy" /></div>
+    ) : Art ? (
+      <div class="art"><Art /></div>
+    ) : null}
+    <p>{p.summary}</p>
+    {p.tags.length > 0 && <ul class="tags">{p.tags.map((t) => <li>{t}</li>)}</ul>}
+    <div class="btns">{p.links.map((l) => <a class="btn" href={l.url}>{l.label}</a>)}</div>
+  </div>
+</article>
+
+<style>
+  .wp { width: min(580px, 100%); position: relative; }
+  .sign { margin-left: 22px; }
+  .dot { display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: 0.7; margin: 0 0.55em; vertical-align: middle; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .card { background: var(--spruce-2); border: 1px solid var(--line); border-radius: 18px; margin-top: -18px; padding: 34px 24px 24px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35); }
+  .card p { margin: 0 0 14px; }
+  .art { border-radius: 12px; background: #0b1712; margin-bottom: 18px; overflow: hidden; position: relative; min-height: 170px; }
+  .art img { width: 100%; height: auto; }
+  .btns .btn { font-size: 14px; }
+  /* Radgammon's card borrows the game's own neon look */
+  .kind-game.art-radgammon .card { background: linear-gradient(160deg, #1a1040, #0d0b1f 60%); border-color: rgba(255, 59, 138, 0.4); box-shadow: 0 0 0 1px rgba(34, 228, 255, 0.15), 0 20px 60px rgba(139, 92, 246, 0.25); }
+  .kind-game.art-radgammon .tags li { background: rgba(34, 228, 255, 0.1); color: #a5f3ff; }
+  .kind-game.art-radgammon .btn { border-color: rgba(255, 59, 138, 0.5); }
+  .art-parcels .card { background: linear-gradient(160deg, #1a1634, #0d0b1f 70%); }
+  .art-parcels .art { background: #0d0b1f; }
+</style>

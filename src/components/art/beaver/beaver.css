@@ -1,0 +1,458 @@
+/* The beaver from albanyballotbeaver.com (musselmanth/eager-beaver, src/app/Beaver.module.css),
+   copied from the live site with its class prefix renamed to bvr-. */
+:where(.bvr-beaver){--outline:#3a2216;--sage:#3cc3a0;--accent:#f4b942;--text:#f6f1e4}
+.bvr-beaver { --outline: #3a2216; width: clamp(12rem, min(55vw, 34vh), 24rem); height: auto; display: block; overflow: visible; }
+.bvr-beaver g { transform-box: view-box; }
+.bvr-shadow { fill: rgba(0, 0, 0, 0.28); }
+.bvr-fur, .bvr-furDark, .bvr-tail { stroke: var(--outline); stroke-width: 1.5px; stroke-linejoin: round; }
+.bvr-fur { fill: url("#beaver-fur"); }
+.bvr-furDark { fill: rgb(106, 63, 38); }
+.bvr-belly { fill: url("#beaver-belly"); }
+.bvr-tail { fill: url("#beaver-tail"); }
+.bvr-headOutline { fill: var(--outline); stroke: var(--outline); stroke-width: 3px; }
+.bvr-headFill { fill: url("#beaver-fur"); }
+.bvr-earInner { fill: rgb(196, 135, 106); }
+.bvr-fluff { fill: none; stroke: var(--outline); stroke-width: 1.2px; stroke-linejoin: round; }
+.bvr-blush { fill: rgb(242, 133, 122); opacity: 0.45; }
+.bvr-detail, .bvr-whiskers { fill: none; stroke: var(--outline); stroke-width: 1px; stroke-linecap: round; }
+.bvr-whiskers { stroke: rgb(246, 230, 207); stroke-width: 0.7px; opacity: 0.7; }
+.bvr-teeth { fill: rgb(255, 250, 240); stroke: var(--outline); stroke-width: 1.2px; }
+.bvr-nose, .bvr-eye { fill: rgb(35, 20, 12); }
+.bvr-noseShine { fill: rgb(255, 255, 255); opacity: 0.5; }
+.bvr-shine { fill: rgb(255, 255, 255); }
+.bvr-brows { fill: none; stroke: var(--outline); stroke-width: 1.3px; stroke-linecap: round; opacity: 0.7; }
+.bvr-eyesClosed { fill: none; stroke: rgb(35, 20, 12); stroke-width: 2px; stroke-linecap: round; }
+.bvr-deck { fill: rgb(195, 204, 200); }
+.bvr-edge { fill: rgb(143, 154, 149); }
+.bvr-edgeDark { fill: rgb(117, 128, 123); }
+.bvr-keys { fill: none; stroke: rgb(143, 154, 149); stroke-width: 1.4px; stroke-linecap: round; }
+.bvr-lid { fill: rgb(169, 179, 174); stroke: rgb(117, 128, 123); stroke-width: 0.8px; stroke-linejoin: round; }
+.bvr-screen { fill: rgb(18, 35, 31); transition: fill 0.4s; }
+.bvr-screenLines { fill: none; stroke: rgb(15, 92, 75); stroke-width: 1.6px; stroke-linecap: round; opacity: 0; transition: opacity 0.4s; }
+.bvr-led { fill: var(--accent,#f4b942); animation: 3s ease-in-out 0s infinite normal none running bvr-ledPulse; }
+.bvr-glow { opacity: 0; mix-blend-mode: screen; pointer-events: none; transition: opacity 0.4s; }
+.bvr-book, .bvr-bookBehind { opacity: 0; }
+.bvr-glasses { opacity: 0; transition: opacity 0.4s; }
+.bvr-reading .bvr-eyesOpen, .bvr-stowing .bvr-eyesOpen { opacity: 1; }
+.bvr-reading .bvr-eyesClosed, .bvr-reading .bvr-zzz, .bvr-reading .bvr-restingPaws, .bvr-stowing .bvr-eyesClosed, .bvr-stowing .bvr-zzz, .bvr-stowing .bvr-restingPaws { opacity: 0; }
+.bvr-backHinge { transform-box: view-box; transform-origin: 118px 104px; }
+.bvr-reading .bvr-bookBehind { animation: 1.6s ease-in-out 0s 1 normal both running bvr-behindOut; }
+.bvr-reading .bvr-book { animation: 1.6s ease-in-out 0s 1 normal both running bvr-bookIn; }
+.bvr-reading .bvr-backHinge { animation: 1.6s ease-in-out 0s 1 normal both running bvr-hingeOpen; }
+.bvr-reading .bvr-glasses { animation: 1.6s ease-out 0s 1 normal both running bvr-glassesOn; }
+.bvr-reading .bvr-restingPaws { animation: 0.5s ease-in 0s 1 normal both running bvr-pawsReachBack; }
+@keyframes bvr-pawsReachBack { 
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.bvr-stowing .bvr-bookBehind { animation: 1.3s ease-in-out 0s 1 normal both running bvr-behindIn; }
+.bvr-stowing .bvr-book { animation: 1.3s ease-in-out 0s 1 normal both running bvr-bookOut; }
+.bvr-stowing .bvr-backHinge { animation: 1.3s ease-in-out 0s 1 normal both running bvr-hingeClose; }
+.bvr-stowing .bvr-pageHand { animation: 1.3s ease 0s 1 normal both running bvr-pawHide; }
+@keyframes bvr-behindOut { 
+  0% { opacity: 1; transform: none; }
+  35% { opacity: 1; transform: translate(36px, -18px); }
+  36%, 100% { opacity: 0; transform: translate(36px, -18px); }
+}
+@keyframes bvr-bookIn { 
+  0%, 35% { opacity: 0; transform: translate(10px, -4px); }
+  36% { opacity: 1; transform: translate(10px, -4px); }
+  85%, 100% { opacity: 1; transform: none; }
+}
+@keyframes bvr-hingeOpen { 
+  0%, 45% { transform: scaleX(0); }
+  85%, 100% { transform: scaleX(1); }
+}
+@keyframes bvr-glassesOn { 
+  0%, 75% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes bvr-bookOut { 
+  0% { opacity: 1; transform: none; }
+  50% { opacity: 1; transform: translate(10px, -4px); }
+  51%, 100% { opacity: 0; transform: translate(10px, -4px); }
+}
+@keyframes bvr-hingeClose { 
+  0% { transform: scaleX(1); }
+  40%, 100% { transform: scaleX(0); }
+}
+@keyframes bvr-behindIn { 
+  0%, 50% { opacity: 0; transform: translate(36px, -18px); }
+  51% { opacity: 1; transform: translate(36px, -18px); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes bvr-pawShow { 
+  0%, 80% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes bvr-pawHide { 
+  0% { opacity: 1; }
+  20%, 100% { opacity: 0; }
+}
+.bvr-reading .bvr-head { transform: rotate(4deg) translateY(1px); }
+.bvr-reading .bvr-eyesOpen { animation: 3.2s ease-in-out 1.6s infinite normal none running bvr-scan; }
+.bvr-glasses { fill: rgba(220, 240, 255, 0.12); stroke: rgb(42, 26, 16); stroke-width: 1.1px; stroke-linecap: round; }
+.bvr-bookCover { fill: rgb(31, 79, 69); stroke: rgb(15, 42, 36); stroke-width: 0.8px; }
+.bvr-spine_teeth { fill: rgb(110, 35, 64); }
+.bvr-spine_water { fill: rgb(33, 62, 97); }
+.bvr-cover_teeth { fill: rgb(142, 47, 79); stroke: rgb(86, 27, 48); }
+.bvr-cover_water { fill: rgb(43, 79, 122); stroke: rgb(24, 47, 74); }
+.bvr-bookPink { fill: rgb(247, 201, 207); }
+.bvr-bookSmile { fill: none; stroke: rgb(90, 29, 47); stroke-width: 1.2px; stroke-linecap: round; }
+.bvr-bookTooth { fill: rgb(255, 250, 240); stroke: rgb(90, 29, 47); stroke-width: 0.6px; }
+.bvr-bookSparkle { stroke: rgb(244, 185, 66); stroke-width: 0.7px; stroke-linecap: round; }
+.bvr-bookCalm { fill: rgb(214, 236, 242); }
+.bvr-bookFaucet { fill: none; stroke: rgb(141, 150, 154); stroke-width: 2.2px; stroke-linecap: round; stroke-linejoin: round; }
+.bvr-bookFaucetHandle { stroke: rgb(107, 116, 120); stroke-width: 1.1px; stroke-linecap: round; }
+.bvr-bookDrop { fill: rgb(63, 143, 166); }
+.bvr-bookStress { stroke: rgb(192, 57, 43); stroke-width: 0.8px; stroke-linecap: round; }
+.bvr-bookSpine { fill: rgb(22, 59, 51); stroke: rgb(15, 42, 36); stroke-width: 0.6px; }
+.bvr-bookTitle { font-family: var(--font-display), Impact, sans-serif; fill: rgb(246, 233, 200); }
+.bvr-bookBlurb { stroke: rgb(246, 233, 200); stroke-width: 0.9px; stroke-linecap: round; opacity: 0.45; }
+.bvr-bookBarcode { fill: rgb(246, 233, 200); }
+.bvr-bookBars { stroke: rgb(31, 42, 38); stroke-width: 0.6px; }
+.bvr-bookSky { fill: rgb(243, 214, 160); }
+.bvr-bookWater { fill: rgb(63, 143, 166); }
+.bvr-bookCanyon { fill: rgb(181, 102, 61); }
+.bvr-bookDam { fill: rgb(220, 215, 203); stroke: rgb(143, 138, 128); stroke-width: 0.35px; }
+.bvr-bookDamLines { fill: none; stroke: rgb(179, 173, 161); stroke-width: 0.3px; }
+.bvr-bookTower { fill: rgb(239, 235, 225); }
+.bvr-bookFrame { fill: none; stroke: rgb(246, 233, 200); stroke-width: 0.6px; }
+.bvr-pageTurn { fill: rgb(251, 246, 232); stroke: rgb(185, 173, 146); stroke-width: 0.4px; opacity: 0; transform-box: view-box; transform-origin: 118px 84px; }
+.bvr-pageHand { transform-box: view-box; }
+.bvr-reading .bvr-pageTurn { animation: 19.2s ease-in-out 1.6s infinite normal none running bvr-turnPage; }
+.bvr-reading .bvr-pageHand { animation: 1.6s ease 0s 1 normal both running bvr-pawShow, 19.2s ease-in-out 1.6s infinite normal none running bvr-turnHand; }
+@keyframes bvr-turnPage { 
+  0%, 91.6% { opacity: 0; transform: rotate(-80deg); }
+  92% { opacity: 1; transform: rotate(-62deg); }
+  95.8% { transform: rotate(0deg); }
+  99.4% { opacity: 1; transform: rotate(62deg); }
+  99.8%, 100% { opacity: 0; transform: rotate(80deg); }
+}
+@keyframes bvr-turnHand { 
+  0%, 2% { transform: translate(18px, -9px); }
+  5%, 88% { transform: none; }
+  91%, 100% { transform: translate(18px, -9px); }
+}
+@keyframes bvr-scan { 
+  0%, 100% { transform: translate(-1.2px); }
+  50% { transform: translate(1.2px); }
+}
+.bvr-pucker { opacity: 0; }
+.bvr-puffCheek { fill: url("#beaver-belly"); }
+.bvr-whistle { fill: var(--accent,#f4b942); opacity: 0; font-family: system-ui, sans-serif; }
+.bvr-twiddling .bvr-eyesOpen, .bvr-twiddling .bvr-pucker, .bvr-twiddling .bvr-whistle { opacity: 1; }
+.bvr-twiddling .bvr-eyesClosed, .bvr-twiddling .bvr-zzz, .bvr-twiddling .bvr-smile { opacity: 0; }
+.bvr-twiddling .bvr-eyesOpen { animation: 4s ease-in-out 0s infinite normal none running bvr-lookAround; }
+.bvr-twiddling .bvr-head { animation: 0.8s ease-in-out 0s infinite alternate none running bvr-bob; }
+.bvr-twiddleBack, .bvr-twiddleFront { transform-box: fill-box; transform-origin: 50% center; }
+.bvr-twiddling .bvr-twiddleBack { animation: 0.7s linear 0s infinite normal none running bvr-twiddleA; }
+.bvr-twiddling .bvr-twiddleFront { animation: 0.7s linear 0s infinite normal none running bvr-twiddleB; }
+.bvr-tailTap { transform-origin: 72px 138px; }
+.bvr-twiddling .bvr-tailTap { animation: 0.8s ease-in 0s infinite normal none running bvr-tailTap; }
+.bvr-whistle text { opacity: 0; }
+.bvr-twiddling .bvr-whistle text { animation: 2.4s ease-out 0s infinite normal none running bvr-whistleNote; }
+.bvr-twiddling .bvr-whistle text:nth-child(2) { animation-delay: 0.8s; }
+.bvr-twiddling .bvr-whistle text:nth-child(3) { animation-delay: 1.6s; }
+@keyframes bvr-lookAround { 
+  0%, 100% { transform: none; }
+  25% { transform: translate(1.5px, -1.5px); }
+  50% { transform: translate(-1.5px, -1.2px); }
+  75% { transform: translate(1px); }
+}
+@keyframes bvr-bob { 
+  0% { transform: rotate(-1.5deg); }
+  100% { transform: rotate(1.5deg); }
+}
+@keyframes bvr-twiddleA { 
+  0% { transform: translate(2.5px); }
+  25% { transform: translateY(2.5px); }
+  50% { transform: translate(-2.5px); }
+  75% { transform: translateY(-2.5px); }
+  100% { transform: translate(2.5px); }
+}
+@keyframes bvr-twiddleB { 
+  0% { transform: translate(-2.5px); }
+  25% { transform: translateY(-2.5px); }
+  50% { transform: translate(2.5px); }
+  75% { transform: translateY(2.5px); }
+  100% { transform: translate(-2.5px); }
+}
+@keyframes bvr-tailTap { 
+  0%, 100% { transform: none; }
+  60% { transform: rotate(10deg); }
+  85% { transform: rotate(-1deg); }
+}
+@keyframes bvr-whistleNote { 
+  0% { opacity: 0; transform: translate(0px); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(14px, -26px); }
+}
+.bvr-knit, .bvr-knitBehind { opacity: 0; }
+.bvr-knitting .bvr-eyesOpen, .bvr-stowingKnit .bvr-eyesOpen { opacity: 1; }
+.bvr-knitting .bvr-eyesClosed, .bvr-knitting .bvr-zzz, .bvr-knitting .bvr-restingPaws, .bvr-stowingKnit .bvr-eyesClosed, .bvr-stowingKnit .bvr-zzz, .bvr-stowingKnit .bvr-restingPaws { opacity: 0; }
+.bvr-knitting .bvr-restingPaws { animation: 0.5s ease-in 0s 1 normal both running bvr-pawsReachBack; }
+.bvr-knitting .bvr-glasses { animation: 1.6s ease-out 0s 1 normal both running bvr-glassesOn; }
+.bvr-knitting .bvr-head { transform: rotate(6deg) translateY(1px); }
+.bvr-knitting .bvr-knitBehind { animation: 1.4s ease-in-out 0s 1 normal both running bvr-branchBehindOut; }
+.bvr-knitting .bvr-knit { animation: 1.4s ease-in-out 0s 1 normal both running bvr-branchIn; }
+.bvr-stowingKnit .bvr-knit { animation: 1.2s ease-in-out 0s 1 normal both running bvr-branchOut; }
+.bvr-stowingKnit .bvr-knitBehind { animation: 1.2s ease-in-out 0s 1 normal both running bvr-branchBehindIn; }
+.bvr-needleLeft, .bvr-needleRight { transform-origin: 122px 100px; }
+.bvr-knitting .bvr-needleLeft { animation: 0.5s ease-in-out 1.4s infinite alternate none running bvr-clickLeft; }
+.bvr-knitting .bvr-needleRight { animation: 0.5s ease-in-out 1.4s infinite alternate none running bvr-clickRight; }
+.bvr-scarf { transform-origin: 121px 101px; }
+.bvr-knitting .bvr-scarf { animation: 60s linear 1.4s 1 normal both running bvr-scarfGrow; }
+.bvr-yarnBall { transform-origin: 96px 146px; }
+.bvr-knitting .bvr-yarnBall { animation: 1s ease-in-out 1.4s infinite alternate none running bvr-yarnWobble; }
+.bvr-needle { fill: none; stroke: rgb(201, 206, 209); stroke-width: 1.6px; stroke-linecap: round; }
+.bvr-needleKnob { fill: rgb(244, 185, 66); }
+.bvr-needleTip { fill: rgb(201, 206, 209); }
+.bvr-yarn { fill: rgb(255, 122, 89); stroke: rgb(179, 74, 48); stroke-width: 0.8px; }
+.bvr-yarnLines { fill: none; stroke: rgb(201, 86, 58); stroke-width: 0.8px; stroke-linecap: round; }
+.bvr-strand { fill: none; stroke: rgb(255, 122, 89); stroke-width: 0.9px; }
+.bvr-scarfBody { fill: rgb(244, 185, 66); stroke: rgb(168, 122, 31); stroke-width: 0.7px; }
+.bvr-scarfStripeA { fill: rgb(60, 195, 160); }
+.bvr-scarfStripeB { fill: rgb(255, 122, 89); }
+.bvr-stitches { fill: none; stroke: rgba(0, 0, 0, 0.25); stroke-width: 0.6px; stroke-linecap: round; }
+.bvr-fringe { stroke: rgb(244, 185, 66); stroke-width: 1px; stroke-linecap: round; }
+@keyframes bvr-clickLeft { 
+  0% { transform: rotate(-5deg); }
+  100% { transform: rotate(4deg); }
+}
+@keyframes bvr-clickRight { 
+  0% { transform: rotate(5deg); }
+  100% { transform: rotate(-4deg); }
+}
+@keyframes bvr-scarfGrow { 
+  0% { transform: scaleY(0.5); }
+  100% { transform: scaleY(1.15); }
+}
+@keyframes bvr-yarnWobble { 
+  0% { transform: rotate(-8deg); }
+  100% { transform: rotate(8deg); }
+}
+.bvr-branch, .bvr-branchBehind, .bvr-chips { opacity: 0; }
+.bvr-gnawing .bvr-eyesOpen, .bvr-stowingBranch .bvr-eyesOpen { opacity: 1; }
+.bvr-gnawing .bvr-eyesClosed, .bvr-gnawing .bvr-zzz, .bvr-gnawing .bvr-restingPaws, .bvr-stowingBranch .bvr-eyesClosed, .bvr-stowingBranch .bvr-zzz, .bvr-stowingBranch .bvr-restingPaws { opacity: 0; }
+.bvr-gnawing .bvr-restingPaws { animation: 0.5s ease-in 0s 1 normal both running bvr-pawsReachBack; }
+.bvr-gnawing .bvr-branchBehind { animation: 1.4s ease-in-out 0s 1 normal both running bvr-branchBehindOut; }
+.bvr-gnawing .bvr-branch { animation: 1.4s ease-in-out 0s 1 normal both running bvr-branchIn; }
+.bvr-gnawing .bvr-branchChew { animation: 1.2s ease-in-out 1.4s infinite alternate none running bvr-chew; }
+.bvr-gnawing .bvr-chips { opacity: 1; }
+.bvr-chompTeeth { opacity: 0; }
+.bvr-gnawing .bvr-headTeeth { animation: 1.4s step-end 0s 1 normal both running bvr-teethOff; }
+.bvr-gnawing .bvr-chompTeeth { animation: 1.4s step-end 0s 1 normal both running bvr-teethOn, 0.36s ease-in-out 1.4s infinite normal none running bvr-chompTeeth; }
+@keyframes bvr-teethOff { 
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes bvr-teethOn { 
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+.bvr-gnawing .bvr-branchChew > * { animation: 0.36s ease-in-out 1.4s infinite normal none running bvr-biteDip; }
+@keyframes bvr-chompTeeth { 
+  0%, 100% { transform: none; }
+  45% { transform: translateY(-3px); }
+}
+@keyframes bvr-biteDip { 
+  0%, 100% { transform: translateY(0.8px); }
+  45% { transform: none; }
+}
+.bvr-gnawing .bvr-chips ellipse { opacity: 0; transform-box: fill-box; transform-origin: 50% center; fill: rgb(226, 183, 127); animation: 0.9s ease-out 1.4s infinite normal none running bvr-chip; }
+.bvr-gnawing .bvr-chips ellipse:nth-child(2) { animation-delay: 1.7s; }
+.bvr-gnawing .bvr-chips ellipse:nth-child(3) { animation-delay: 2s; }
+.bvr-stowingBranch .bvr-branch { animation: 1.2s ease-in-out 0s 1 normal both running bvr-branchOut; }
+.bvr-stowingBranch .bvr-branchBehind { animation: 1.2s ease-in-out 0s 1 normal both running bvr-branchBehindIn; }
+.bvr-bark { fill: rgb(122, 82, 54); stroke: rgb(58, 34, 22); stroke-width: 0.8px; }
+.bvr-barkMark { stroke: rgb(78, 50, 32); stroke-width: 0.8px; stroke-linecap: round; }
+.bvr-gnawed { fill: rgb(236, 200, 150); }
+.bvr-twig { fill: none; stroke: rgb(106, 65, 41); stroke-width: 1.4px; stroke-linecap: round; }
+.bvr-aspenLeaf { fill: rgb(159, 211, 86); stroke: rgb(94, 138, 44); stroke-width: 0.5px; }
+@keyframes bvr-branchBehindOut { 
+  0% { opacity: 1; transform: none; }
+  40% { opacity: 1; transform: translate(45px, -20px); }
+  41%, 100% { opacity: 0; transform: translate(45px, -20px); }
+}
+@keyframes bvr-branchIn { 
+  0%, 40% { opacity: 0; transform: translate(13px, -5px); }
+  41% { opacity: 1; transform: translate(13px, -5px); }
+  85%, 100% { opacity: 1; transform: none; }
+}
+@keyframes bvr-branchOut { 
+  0% { opacity: 1; transform: none; }
+  45% { opacity: 1; transform: translate(13px, -5px); }
+  46%, 100% { opacity: 0; transform: translate(13px, -5px); }
+}
+@keyframes bvr-branchBehindIn { 
+  0%, 45% { opacity: 0; transform: translate(45px, -20px); }
+  46% { opacity: 1; transform: translate(45px, -20px); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes bvr-chew { 
+  0% { transform: translate(-7px); }
+  100% { transform: translate(7px); }
+}
+@keyframes bvr-chip { 
+  0% { opacity: 0; transform: none; }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(9px, 10px) rotate(120deg); }
+}
+.bvr-sad.bvr-flop .bvr-head { transform: rotate(32deg) translate(3px, 7px); }
+.bvr-sad.bvr-flop .bvr-eyesOpen, .bvr-sad.bvr-flop .bvr-sadFace, .bvr-sad.bvr-flop .bvr-restingPaws { opacity: 0; }
+.bvr-sad.bvr-flop .bvr-eyesClosed, .bvr-sad.bvr-flop .bvr-typing { opacity: 1; }
+.bvr-sad.bvr-facepalm .bvr-head { transform: rotate(10deg) translateY(2px); }
+.bvr-sad.bvr-facepalm .bvr-eyesOpen, .bvr-sad.bvr-facepalm .bvr-sadFace, .bvr-sad.bvr-facepalm .bvr-twiddleFront { opacity: 0; }
+.bvr-sad.bvr-facepalm .bvr-eyesClosed, .bvr-sad.bvr-facepalm .bvr-cheer, .bvr-sad.bvr-facepalm .bvr-cheerNear { opacity: 1; }
+.bvr-sad.bvr-facepalm .bvr-cheerFar { opacity: 0; }
+.bvr-sad.bvr-facepalm .bvr-cheerNear { transform: translate(-6px, -20px) rotate(-38deg); }
+.bvr-fakeout .bvr-eyesOpen, .bvr-fakeout .bvr-typing { opacity: 1; }
+.bvr-fakeout .bvr-eyesClosed, .bvr-fakeout .bvr-restingPaws, .bvr-fakeout .bvr-zzz { opacity: 0; }
+.bvr-fakeout .bvr-head { transform: rotate(-9deg) translateY(-4px); }
+.bvr-beaver.bvr-fakeout { animation: 0.45s ease-out 0s 1 normal none running bvr-hop; }
+.bvr-fakeout .bvr-screen { fill: url("#beaver-screen"); }
+.bvr-fakeout .bvr-glow { opacity: 0.9; }
+.bvr-fakeout .bvr-led { fill: var(--sage,#3cc3a0); animation: auto ease 0s 1 normal none running none; }
+.bvr-curl { opacity: 0; transform-origin: 100px 148px; transition: opacity 0.5s, transform 0.5s; transform: translateY(6px); }
+.bvr-curlEyes { fill: none; stroke: rgb(35, 20, 12); stroke-width: 2px; stroke-linecap: round; }
+.bvr-curled .bvr-curl, .bvr-waking .bvr-curl { opacity: 1; transform: none; }
+.bvr-curled .bvr-curl { animation: 3.6s ease-in-out 0s infinite normal none running bvr-breathe; }
+.bvr-body { transition: opacity 0.45s 0.25s, transform 0.5s cubic-bezier(0.34, 1.4, 0.64, 1) 0.25s; }
+.bvr-laptop { transition: opacity 0.5s 0.45s, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.45s; }
+.bvr-curled .bvr-body, .bvr-waking .bvr-body { opacity: 0; transform: translateY(10px) scale(0.96); }
+.bvr-curled .bvr-laptop, .bvr-waking .bvr-laptop { opacity: 0; transform: translate(24px); }
+.bvr-curled .bvr-zzz { transform: translate(32px, 40px); }
+.bvr-waking .bvr-zzz { opacity: 0; }
+.bvr-waking .bvr-peekEye { display: inline; }
+.bvr-beaver.bvr-waking { animation: 0.9s ease-in-out 0s 2 normal none running bvr-stir; }
+.bvr-pokeButton { cursor: pointer; -webkit-tap-highlight-color: transparent; background: 0px 0px; border: 0px; padding: 0px; display: block; }
+.bvr-pokeButton:disabled { cursor: default; }
+.bvr-pokeButton:focus-visible { outline: none; }
+.bvr-peekEye, .bvr-grumpyFace { display: none; }
+.bvr-peek .bvr-peekEye, .bvr-grumpy .bvr-peekEye, .bvr-grumpy .bvr-grumpyFace { display: inline; }
+.bvr-scowl { fill: none; stroke: var(--outline); stroke-width: 1.6px; stroke-linecap: round; }
+.bvr-stir .bvr-zzz, .bvr-peek .bvr-zzz, .bvr-grumpy .bvr-zzz { opacity: 0; }
+.bvr-beaver.bvr-stir { animation: 0.5s ease-in-out 0s 1 normal none running bvr-stir; }
+.bvr-beaver.bvr-grumpy { animation: 0.4s ease-in-out 0s 1 normal none running bvr-shake; }
+.bvr-bubble { transform-origin: 90px 30px; animation: 0.25s ease-out 0s 1 normal none running bvr-pop; }
+.bvr-bubble rect, .bvr-bubble path { fill: var(--text,#f6f1e4); }
+.bvr-bubble text { font-family: var(--font-body), system-ui, sans-serif; fill: rgb(28, 42, 37); font-size: 9px; font-weight: 700; }
+.bvr-curled .bvr-bubbleSpot, .bvr-waking .bvr-bubbleSpot { transform: translate(40px, 48px); }
+@keyframes bvr-stir { 
+  30% { transform: rotate(-2deg); }
+  65% { transform: rotate(1.5deg); }
+}
+@keyframes bvr-hop { 
+  40% { transform: translateY(-6%); }
+}
+@keyframes bvr-shake { 
+  20%, 60% { transform: translate(-4px); }
+  40%, 80% { transform: translate(4px); }
+}
+@keyframes bvr-pop { 
+  0% { opacity: 0; transform: scale(0.6); }
+}
+.bvr-body { transform-origin: 90px 148px; }
+.bvr-asleep .bvr-body { animation: 3.2s ease-in-out 0s infinite normal none running bvr-breathe; }
+.bvr-head { transform-origin: 104px 94px; transition: transform 0.6s cubic-bezier(0.34, 1.4, 0.64, 1); }
+.bvr-asleep .bvr-head { transform: rotate(14deg) translateY(3px); }
+.bvr-eyesOpen, .bvr-typing, .bvr-sadFace, .bvr-happyFace, .bvr-cheer, .bvr-notes { opacity: 0; transition: opacity 0.2s; }
+.bvr-zzz { font-family: var(--font-display), Impact, sans-serif; fill: var(--text,#f6f1e4); transition: opacity 0.3s; }
+.bvr-zzz text { opacity: 0; animation: 2.4s ease-out 0s infinite normal none running bvr-float; }
+.bvr-zzz text:nth-child(2) { animation-delay: 0.8s; }
+.bvr-zzz text:nth-child(3) { animation-delay: 1.6s; }
+.bvr-checking .bvr-eyesOpen, .bvr-checking .bvr-typing, .bvr-sad .bvr-eyesOpen, .bvr-sad .bvr-sadFace, .bvr-excited .bvr-eyesOpen, .bvr-letdown .bvr-eyesOpen, .bvr-letdown .bvr-sadFace { opacity: 1; }
+.bvr-checking .bvr-eyesClosed, .bvr-checking .bvr-restingPaws, .bvr-checking .bvr-zzz, .bvr-sad .bvr-eyesClosed, .bvr-sad .bvr-zzz, .bvr-sad .bvr-eyesOpen .bvr-brows, .bvr-sad .bvr-smile, .bvr-excited .bvr-eyesClosed, .bvr-excited .bvr-zzz, .bvr-letdown .bvr-eyesClosed, .bvr-letdown .bvr-zzz, .bvr-letdown .bvr-eyesOpen .bvr-brows, .bvr-letdown .bvr-smile { opacity: 0; }
+.bvr-asleep.bvr-excited .bvr-head { transform: rotate(-6deg) translateY(-3px); }
+.bvr-asleep.bvr-letdown .bvr-head { transform: rotate(8deg) translateY(1.5px); }
+.bvr-beaver.bvr-excited { animation: 0.45s ease-out 0s 1 normal none running bvr-hop; }
+.bvr-excited .bvr-screen, .bvr-letdown .bvr-screen { fill: url("#beaver-screen"); }
+.bvr-excited .bvr-glow { opacity: 0.6; }
+.bvr-letdown .bvr-glow { opacity: 0.3; }
+.bvr-letdown .bvr-tear { animation: 1.6s ease-in 0s infinite normal none running bvr-drip; }
+.bvr-checking .bvr-head { transform: rotate(-3deg); }
+.bvr-sad .bvr-head { transform: rotate(8deg) translateY(1.5px); }
+.bvr-checking .bvr-screen, .bvr-sad .bvr-screen { fill: url("#beaver-screen"); }
+.bvr-checking .bvr-screenLines { opacity: 0.8; animation: 0.9s steps(3) 0s infinite normal none running bvr-flicker; }
+.bvr-checking .bvr-glow { opacity: 0.6; }
+.bvr-sad .bvr-glow { opacity: 0.3; }
+.bvr-checking .bvr-led, .bvr-sad .bvr-led { fill: var(--sage,#3cc3a0); animation: auto ease 0s 1 normal none running none; }
+.bvr-screenOn .bvr-screen { fill: url("#beaver-screen"); }
+.bvr-screenOn .bvr-glow { opacity: 0.3; }
+.bvr-screenOn .bvr-led { fill: var(--sage,#3cc3a0); animation: auto ease 0s 1 normal none running none; }
+.bvr-lids { fill: rgb(147, 96, 63); }
+.bvr-tear { fill: rgb(201, 238, 247); stroke: rgb(127, 185, 200); stroke-width: 0.5px; }
+.bvr-sad .bvr-tear { animation: 1.6s ease-in 0s infinite normal none running bvr-drip; }
+.bvr-armNear { transform-origin: 110px 110px; }
+.bvr-armFar { transform-origin: 114px 104px; }
+.bvr-checking .bvr-armNear { animation: 0.22s ease-in-out 0s infinite alternate none running bvr-tap; }
+.bvr-checking .bvr-armFar { animation: 0.22s ease-in-out 0.11s infinite alternate none running bvr-tap; }
+.bvr-limbOutline, .bvr-limb { fill: none; stroke-linecap: round; }
+.bvr-limbOutline { stroke: var(--outline); stroke-width: 11px; }
+.bvr-limb { stroke: rgb(148, 96, 62); stroke-width: 8px; }
+.bvr-limbDark { stroke: rgb(106, 63, 38); }
+.bvr-grin { fill: none; stroke: var(--outline); stroke-width: 1.8px; stroke-linecap: round; }
+.bvr-notes { fill: var(--accent,#f4b942); font-family: system-ui, sans-serif; }
+.bvr-dancing .bvr-happyFace, .bvr-dancing .bvr-cheer, .bvr-dancing .bvr-notes { opacity: 1; }
+.bvr-dancing .bvr-eyesClosed, .bvr-dancing .bvr-restingPaws, .bvr-dancing .bvr-zzz, .bvr-dancing .bvr-smile { opacity: 0; }
+.bvr-dancing .bvr-happyFace .bvr-eyesClosed { opacity: 1; }
+.bvr-dancing .bvr-screen { fill: url("#beaver-screen"); }
+.bvr-dancing .bvr-glow { opacity: 0.5; }
+.bvr-dancing .bvr-led { fill: var(--sage,#3cc3a0); animation: auto ease 0s 1 normal none running none; }
+.bvr-dancing .bvr-body { animation: 0.9s step-end 0s infinite normal none running bvr-danceBody; }
+.bvr-dancing .bvr-head { transition: none; animation: 0.9s step-end 0s infinite normal none running bvr-danceHead; }
+.bvr-cheerNear { transform-origin: 106px 105px; }
+.bvr-cheerFar { transform-origin: 86px 98px; }
+.bvr-dancing .bvr-cheerNear { animation: 0.9s step-end 0s infinite normal none running bvr-danceNear; }
+.bvr-dancing .bvr-cheerFar { animation: 0.9s step-end 0s infinite normal none running bvr-danceFar; }
+.bvr-notes text { animation: 1.8s ease-out 0s infinite normal none running bvr-float; }
+.bvr-notes text:nth-child(2) { animation-delay: 0.45s; }
+.bvr-notes text:nth-child(3) { animation-delay: 0.9s; }
+.bvr-notes text:nth-child(4) { animation-delay: 1.35s; }
+@keyframes bvr-danceBody { 
+  0% { transform: rotate(-7deg); }
+  33.33% { transform: translateY(-6px); }
+  66.67% { transform: rotate(7deg); }
+}
+@keyframes bvr-danceHead { 
+  0% { transform: rotate(8deg); }
+  33.33% { transform: rotate(-2deg); }
+  66.67% { transform: rotate(-10deg); }
+}
+@keyframes bvr-danceNear { 
+  0% { transform: rotate(18deg); }
+  33.33% { transform: rotate(-3deg); }
+  66.67% { transform: rotate(4deg); }
+}
+@keyframes bvr-danceFar { 
+  0% { transform: rotate(-15deg); }
+  33.33% { transform: rotate(5deg); }
+  66.67% { transform: rotate(15deg); }
+}
+@keyframes bvr-breathe { 
+  50% { transform: scale(1.02, 1.035); }
+}
+@keyframes bvr-float { 
+  0% { opacity: 0; transform: translateY(4px); }
+  30% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(8px, -12px); }
+}
+@keyframes bvr-tap { 
+  100% { transform: rotate(-2.5deg); }
+}
+@keyframes bvr-drip { 
+  0% { opacity: 0; transform: translateY(-2px); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(9px); }
+}
+@keyframes bvr-flicker { 
+  50% { opacity: 0.45; }
+}
+@keyframes bvr-ledPulse { 
+  50% { opacity: 0.2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bvr-beaver *, .bvr-beaver g { transition: none !important; animation: auto ease 0s 1 normal none running none !important; }
+  .bvr-zzz text { opacity: 0.8; }
+}

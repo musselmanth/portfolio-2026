@@ -1,0 +1,97 @@
+---
+// The real Find My Legislator widget, styled to match this site. The script loads as the card
+// comes near the screen; Google is only called when someone searches. tommusselman.com must be
+// in the Worker's ALLOWED_DOMAINS for lookups to work.
+const WIDGET = 'https://find-my-legislator.tommusselman.com/widget.js';
+---
+<div class="fml" data-src={WIDGET}>
+  <div
+    class="host"
+    data-find-my-legislator
+    data-title="Who represents you?"
+    data-intro=""
+    data-match-site="off"
+    data-suggest="off"
+  ></div>
+</div>
+
+<style>
+  .fml { padding: 14px 16px; }
+  @media (max-width: 520px) { .fml { padding: 12px; } .host { font-size: 12px; } }
+  /* the widget reads these */
+  .host {
+    font-family: var(--font);
+    font-size: 12.5px;
+    --fml-background: transparent;
+    --fml-text: var(--ink);
+    --fml-accent: var(--cream);
+    --fml-btn-bg: var(--cream);
+    --fml-btn-color: #3a2412;
+    --fml-btn-radius: 999px;
+    --fml-btn-weight: 800;
+  }
+</style>
+
+<script>
+  // Extra rules for the parts the widget doesn't expose as variables (its root is open).
+  const SKIN = `
+    .fml { padding: 0; border: 0; line-height: 1.3; }
+    h2 { font-size: 1.15em; font-weight: 900; margin: 0 0 .5em; }
+    label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    form { gap: .4em; }
+    input { background: rgba(233,240,234,.06); color: #e9f0ea; border: 1px solid rgba(233,240,234,.28); border-radius: 999px; padding: .5em .9em; }
+    input::placeholder { color: rgba(233,240,234,.45); }
+    input:focus { outline: 2px solid #f3e6c4; outline-offset: 1px; border-color: transparent; }
+    button.go { padding: .5em 1.1em; }
+    .clear { color: rgba(233,240,234,.6); }
+    .clear:hover { background: rgba(233,240,234,.1); color: #e9f0ea; }
+    .error { color: #f39a6b; margin: 0; }
+    .note, .located { margin: 0 0 .4em; font-size: .85em; }
+    .note { background: rgba(243,154,107,.12); border-left-color: #f39a6b; color: #e9f0ea; padding: .3em .6em; }
+    /* room for both results is kept from the start, so finding them doesn't resize the card */
+    .status { display: block; margin: .6em 0 0; min-height: 5.6em; }
+    .status:empty { display: grid; place-items: center; border: 1px dashed rgba(233,240,234,.16); border-radius: 10px; }
+    .status:empty::before { content: 'Your House and Senate legislators will show up here.'; color: rgba(233,240,234,.45); font-size: .85em; padding: 0 1em; text-align: center; }
+    .cards { grid-template-columns: 1fr 1fr; gap: .5em; }
+    .card { gap: .6em; padding: .45em; background: rgba(233,240,234,.05); border-color: rgba(233,240,234,.14); border-radius: 10px; }
+    .frame { flex: 0 0 3.4em; width: 3.4em; height: 4.25em; border-radius: 5px; background: #1d3a2f; }
+    .frame.loading { background: linear-gradient(100deg,#1d3a2f 35%,#2a4a3d 50%,#1d3a2f 65%) 0 0/300% 100%; }
+    .initials { color: #a9bdb0; font-size: 1.1em; }
+    .chamber { color: #f39a6b; opacity: 1; font-weight: 700; font-size: .75em; }
+    .name { font-size: 1em; line-height: 1.2; margin: .1em 0 .15em; }
+    a { color: #f3e6c4; font-size: .85em; }
+    @media (max-width: 520px) {
+      .cards { grid-template-columns: 1fr; gap: .4em; }
+      .status { min-height: 10.4em; }
+      .card { padding: .35em .45em; }
+      .frame { flex-basis: 2.8em; width: 2.8em; height: 3.5em; }
+    }
+  `;
+
+  document.querySelectorAll('.fml').forEach((box) => {
+    const host = box.querySelector('.host');
+    // add the skin as soon as the widget attaches its shadow root
+    const skin = () => {
+      if (!host.shadowRoot) return false;
+      const s = document.createElement('style');
+      s.textContent = SKIN;
+      host.shadowRoot.appendChild(s);
+      return true;
+    };
+    const watch = () => {
+      const t = setInterval(() => { if (skin()) clearInterval(t); }, 50);
+      setTimeout(() => clearInterval(t), 15000);
+    };
+    const load = () => {
+      if (document.querySelector(`script[src="${box.dataset.src}"]`)) return watch();
+      const s = document.createElement('script');
+      s.src = box.dataset.src;
+      s.async = true;
+      s.addEventListener('load', watch);
+      document.body.appendChild(s);
+    };
+    new IntersectionObserver((entries, io) => {
+      if (entries.some((e) => e.isIntersecting)) { io.disconnect(); load(); }
+    }, { rootMargin: '600px 0px' }).observe(box);
+  });
+</script>

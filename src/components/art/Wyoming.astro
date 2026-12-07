@@ -1,0 +1,143 @@
+---
+// A small working copy of the WyoFile Election Guide: the guide's header and colours, Wyoming's
+// real House and Senate districts, and a district picker. Pick a district (tap it or use the
+// arrows) to see who's running; names link to their pages on the guide.
+// Data: src/data/election-map.json, built by scripts/build-election-map.mjs.
+import map from '../../data/election-map.json';
+const layers = { house: map.house, senate: map.senate };
+---
+<div class="eg" data-races={JSON.stringify(map.races)} data-guide={map.guide}>
+  <div class="bar">
+    <span class="logo">WyoFile</span><span class="tag">Election Guide 2026</span>
+  </div>
+  <div class="nav" role="tablist" aria-label="Chamber">
+    <button type="button" role="tab" class="tab on" data-layer="house" aria-selected="true">State House</button>
+    <button type="button" role="tab" class="tab" data-layer="senate" aria-selected="false">State Senate</button>
+  </div>
+  <div class="body">
+    <div class="picker">
+      <button type="button" class="step prev" aria-label="Previous district">‹</button>
+      <b class="dname" aria-live="polite">House District 45</b>
+      <button type="button" class="step next" aria-label="Next district">›</button>
+    </div>
+    <div class="cols">
+      <svg class="map" viewBox={`-3 -3 ${map.w + 6} ${map.h + 6}`} role="img" aria-label="Map of Wyoming legislative districts">
+        {Object.entries(layers).map(([name, list]) => (
+          <g class={`layer ${name}`} hidden={name !== 'house'}>
+            {list.map((d) => <path d={d.d} data-id={d.id} data-n={d.n} class={map.races[d.id] ? 'dist' : 'dist off'} />)}
+          </g>
+        ))}
+        <path class="hi" d="" />
+        <circle class="ring" r="0" /><circle class="ring" r="0" />
+      </svg>
+      <div class="panel">
+        <p class="kicker">Candidates</p>
+        <ul class="cands"></ul>
+        <p class="note"></p>
+      </div>
+    </div>
+    <div class="foot">
+      <a href={map.guide}>Open the full guide ↗</a>
+    </div>
+  </div>
+</div>
+
+<style>
+  .eg { background: #faf9f6; color: #1b1b1b; font-family: Roboto, system-ui, -apple-system, 'Segoe UI', sans-serif; border-radius: 12px; overflow: hidden; }
+  .bar { display: flex; align-items: center; gap: 10px; background: #111; border-bottom: 2px solid #d29a30; padding: 8px 14px; }
+  .logo { font: 600 17px Georgia, 'Times New Roman', serif; color: #fff; }
+  .tag { padding-left: 10px; border-left: 1px solid #555; color: #d29a30; font-size: 10px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+  .nav { display: flex; gap: 2px; background: #7f9c96; padding: 6px 10px 0; }
+  .tab { border: 0; background: transparent; color: #eef3f1; font: 700 13px inherit; font-family: inherit; padding: 8px 12px 9px; cursor: pointer; border-bottom: 3px solid transparent; min-height: 36px; }
+  .tab.on { background: rgba(255, 255, 255, 0.14); color: #fff; border-bottom-color: #d29a30; }
+  .tab:focus-visible, .step:focus-visible { outline: 2px solid #d29a30; outline-offset: -2px; }
+  .body { padding: 10px 14px 12px; }
+  .picker { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 8px; }
+  .dname { font-size: 15px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.03em; min-width: 12.5em; text-align: center; }
+  .step { width: 34px; height: 34px; border-radius: 50%; border: 1px solid #d8d2c2; background: #fff; color: #444; font-size: 20px; line-height: 1; cursor: pointer; }
+  .step:hover { background: #f3efe2; }
+  .cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; align-items: center; }
+  .map { width: 100%; height: auto; display: block; }
+  .layer[hidden] { display: none; }
+  .dist { fill: #cfdcd8; stroke: #fff; stroke-width: 0.7; cursor: pointer; }
+  .dist:hover { fill: #b3c8c2; }
+  .dist.off { fill: #ebe7dc; cursor: default; }
+  .hi { fill: #d29a30; stroke: #1b1b1b; stroke-width: 1.4; stroke-linejoin: round; pointer-events: none; }
+  .ring { fill: rgba(210, 154, 48, 0.18); stroke: #d29a30; stroke-width: 2.5; pointer-events: none; }
+  .ring + .ring { fill: none; stroke: #1b1b1b; stroke-width: 1; }
+  .kicker { margin: 0 0 6px; font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #6b6b6b; }
+  .cands { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .cands :global(li) { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; background: #fff; border: 1px solid #e3ddcf; border-left: 4px solid #7f9c96; border-radius: 8px; padding: 8px 10px; }
+  .cands :global(a) { color: #1b1b1b; font-weight: 800; font-size: 14px; text-decoration: none; }
+  .cands :global(a:hover) { color: #237bcf; text-decoration: underline; }
+  .cands :global(.inc) { background: #ece8dc; color: #555; font-weight: 700; font-size: 10.5px; padding: 1px 6px; border-radius: 4px; text-transform: uppercase; }
+  .note { margin: 8px 0 0; font-size: 12.5px; color: #666; }
+  .note:empty { display: none; }
+  .foot { display: flex; justify-content: flex-end; margin-top: 10px; padding-top: 8px; border-top: 1px solid #e3ddcf; font-size: 12px; }
+  .foot a { color: #237bcf; font-weight: 700; text-decoration: none; padding: 4px 0; }
+  .foot a:hover { text-decoration: underline; }
+  @container (max-width: 470px) {
+    .cols { grid-template-columns: minmax(0, 1fr); }
+    .dname { min-width: 0; font-size: 14px; }
+  }
+</style>
+<style is:global>
+  .art:has(> .eg) { container-type: inline-size; background: none; }
+</style>
+
+<script>
+  document.querySelectorAll('.eg').forEach((box) => {
+    const races = JSON.parse(box.dataset.races), guide = box.dataset.guide;
+    const list = box.querySelector('.cands'), note = box.querySelector('.note'), name = box.querySelector('.dname');
+    const hi = box.querySelector('.hi'), rings = box.querySelectorAll('.ring'), kicker = box.querySelector('.kicker');
+    const tabs = [...box.querySelectorAll('.tab')];
+    const layers = { house: box.querySelector('.layer.house'), senate: box.querySelector('.layer.senate') };
+    let layer = 'house', current = null;
+    const paths = () => [...layers[layer].children]; // already in district order
+
+    const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+    function show(p) {
+      current = p;
+      // the highlight is a copy of the district's outline drawn on top
+      hi.setAttribute('d', p.getAttribute('d'));
+      // circle small (city) districts so they're easy to spot
+      const b = p.getBBox(), size = Math.max(b.width, b.height);
+      rings.forEach((r, i) => {
+        r.setAttribute('cx', b.x + b.width / 2);
+        r.setAttribute('cy', b.y + b.height / 2);
+        r.setAttribute('r', size < 16 ? Math.max(14, size) + i * 1.8 : 0);
+      });
+      name.textContent = `${layer === 'house' ? 'House' : 'Senate'} District ${p.dataset.n}`;
+      list.replaceChildren();
+      const race = races[p.dataset.id];
+      kicker.hidden = !race;
+      if (!race) { note.textContent = 'This seat isn’t on the ballot until 2028.'; return; }
+      note.textContent = race.length === 1 ? 'Running unopposed.' : '';
+      for (const c of race) {
+        const li = el('li'), a = el('a', '', c.name);
+        a.href = `${guide}candidates/${encodeURIComponent(c.slug)}/`;
+        li.append(a);
+        if (c.inc) li.append(el('span', 'inc', 'Incumbent'));
+        list.append(li);
+      }
+    }
+    const step = (d) => { const ps = paths(); show(ps[(ps.indexOf(current) + d + ps.length) % ps.length]); };
+    const showId = (id) => show(paths().find((p) => p.dataset.id === id) || paths()[0]);
+
+    box.querySelector('.map').addEventListener('click', (e) => {
+      const p = e.target.closest('.dist');
+      if (p) show(p);
+    });
+    box.querySelector('.prev').addEventListener('click', () => step(-1));
+    box.querySelector('.next').addEventListener('click', () => step(1));
+    tabs.forEach((t) => t.addEventListener('click', () => {
+      layer = t.dataset.layer;
+      tabs.forEach((x) => { x.classList.toggle('on', x === t); x.setAttribute('aria-selected', x === t); });
+      // SVG elements have no .hidden property, so set the attribute
+      for (const [k, g] of Object.entries(layers)) g.toggleAttribute('hidden', k !== layer);
+      showId(layer === 'house' ? 'H45' : 'S05');
+    }));
+
+    showId('H45'); // Laramie
+  });
+</script>

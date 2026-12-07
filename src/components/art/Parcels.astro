@@ -1,0 +1,134 @@
+---
+// A real, playable Parcels board (the first Easy puzzle from parcelsgame.com). Tap three touching
+// tiles to make a parcel; tap a parcel to break it up. Symbols and colours match the game.
+const PUZZLE = {
+  c: [0, -2, 1, -2, 2, -2, -1, -1, 0, -1, 1, -1, 2, -1, -2, 0, -1, 0, 1, 0, 2, 0, -2, 1, -1, 1, 0, 1, 1, 1, -2, 2, -1, 2, 0, 2],
+  t: '213222221201223332102211101333121322033233312133122311',
+  sol: [[0, 1, 3], [2, 6, 9], [4, 5, 8], [10, 13, 14], [7, 11, 15], [12, 16, 17]],
+};
+---
+<div class="pz" data-puzzle={JSON.stringify(PUZZLE)}>
+  <svg class="board" role="group" aria-label="Parcels puzzle board"></svg>
+  <div class="bar">
+    <p class="msg" aria-live="polite">Make 6 parcels of 3 touching tiles. In each, shapes, colors and counts are all the same or all different.</p>
+    <div class="tools">
+      <button type="button" class="hint">Hint</button>
+      <button type="button" class="reset">Start over</button>
+    </div>
+  </div>
+</div>
+<style>
+  .pz { padding: 12px 14px 16px; color: #efedff; }
+  .board { display: block; width: 100%; max-width: 380px; height: auto; margin: 0 auto; touch-action: manipulation; user-select: none; }
+  .board :global(.tile) { cursor: pointer; }
+  .board :global(.tile .hexbg) { fill: #1a1634; stroke: rgba(255, 255, 255, 0.1); stroke-width: 2; transition: fill 0.3s, stroke 0.2s; }
+  .board :global(.tile:hover .hexbg) { stroke: rgba(255, 255, 255, 0.35); }
+  .board :global(.tile.sel .hexbg) { stroke: #efedff; stroke-width: 5; }
+  .board :global(.tile.bad .hexbg) { stroke: #ff5a7a; stroke-width: 5; }
+  .board :global(.tile:focus-visible .hexbg) { stroke: #f39a6b; stroke-width: 5; }
+  .board :global(.tile:focus) { outline: none; }
+  .board.won :global(.tile .hexbg) { animation: gold 1.4s ease-in-out 2; }
+  @keyframes gold { 50% { fill: #6b5514; } }
+  .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-top: 10px; }
+  .msg { margin: 0; font-size: 14px; color: #c9c4ef; flex: 1 1 240px; }
+  .tools { display: flex; gap: 8px; }
+  .tools button { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(239, 237, 255, 0.25); background: rgba(239, 237, 255, 0.06); color: #efedff; font: 800 13px var(--font); cursor: pointer; }
+  .tools button:hover { background: rgba(239, 237, 255, 0.14); }
+</style>
+<script>
+  const NS = 'http://www.w3.org/2000/svg';
+  const COLORS = ['#9d8cff', '#ff3b5c', '#ffd43b', '#2bff88'];
+  const NAMES = { s: ['circle', 'square', 'triangle', 'bolt'], c: ['violet', 'red', 'yellow', 'green'] };
+  const SHAPES = ['M-11,0 a11,11 0 1,0 22,0 a11,11 0 1,0 -22,0', 'M-10,-10 h20 v20 h-20Z', 'M0,-12.5 L12,9 L-12,9Z', 'M3,-14 L-8,2 L-1,2 L-4,14 L9,-3 L1.5,-3Z'];
+  const POS = { 1: [[0, 0]], 2: [[-20, 0], [20, 0]], 3: [[0, -19], [-19, 17], [19, 17]] };
+  const TINTS = ['#3b2f7a', '#6a2440', '#5e4c12', '#1f5a3c', '#1f4766', '#55286e'];
+  const lighten = (h, t) => '#' + [1, 3, 5].map((i) => { const v = parseInt(h.slice(i, i + 2), 16); return Math.round(v + (255 - v) * t).toString(16).padStart(2, '0'); }).join('');
+  const S = 50, W3 = Math.sqrt(3);
+  const sameOrDiff = (a, b, c) => (a === b && b === c) || (a !== b && b !== c && a !== c);
+
+  document.querySelectorAll('.pz').forEach((box) => {
+    const raw = JSON.parse(box.dataset.puzzle);
+    const N = raw.c.length / 2;
+    const cells = [...Array(N)].map((_, i) => [raw.c[2 * i], raw.c[2 * i + 1]]);
+    const tiles = cells.map((_, i) => ({ s: +raw.t[3 * i], c: +raw.t[3 * i + 1], n: +raw.t[3 * i + 2] }));
+    const centers = cells.map(([q, r]) => [W3 * S * (q + r / 2), 1.5 * S * r]);
+    const adj = (a, b) => { const dq = cells[a][0] - cells[b][0], dr = cells[a][1] - cells[b][1]; return Math.abs(dq) + Math.abs(dr) + Math.abs(dq + dr) === 2; };
+    const svg = box.querySelector('.board'), msg = box.querySelector('.msg');
+    const xs = centers.map((c) => c[0]), ys = centers.map((c) => c[1]);
+    svg.setAttribute('viewBox', `${Math.min(...xs) - S} ${Math.min(...ys) - S} ${Math.max(...xs) - Math.min(...xs) + 2 * S} ${Math.max(...ys) - Math.min(...ys) + 2 * S}`);
+    const hexPts = (r) => [...Array(6)].map((_, k) => { const a = ((60 * k - 90) * Math.PI) / 180; return `${(r * Math.cos(a)).toFixed(1)},${(r * Math.sin(a)).toFixed(1)}`; }).join(' ');
+    const intro = msg.textContent;
+
+    let parcel = Array(N).fill(-1), sel = [], made = 0;
+    const els = tiles.map((t, i) => {
+      const g = document.createElementNS(NS, 'g');
+      g.setAttribute('class', 'tile');
+      g.setAttribute('transform', `translate(${centers[i][0].toFixed(1)} ${centers[i][1].toFixed(1)})`);
+      g.setAttribute('tabindex', '0');
+      g.setAttribute('role', 'button');
+      g.setAttribute('aria-label', `${t.n} ${NAMES.c[t.c]} ${NAMES.s[t.s]}${t.n > 1 ? 's' : ''}`);
+      const k = t.n === 1 ? 1.15 : t.n === 2 ? 0.85 : 0.72;
+      g.innerHTML = `<polygon class="hexbg" points="${hexPts(S - 3)}"/>` + POS[t.n].map(([x, y]) =>
+        `<path transform="translate(${x} ${y}) scale(${k})" d="${SHAPES[t.s]}" fill="${lighten(COLORS[t.c], 0.38)}" stroke="${COLORS[t.c]}" stroke-width="2.4" stroke-linejoin="round"/>`).join('');
+      const act = () => tap(i);
+      g.addEventListener('click', act);
+      g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); act(); } });
+      svg.appendChild(g);
+      return g;
+    });
+
+    const paint = () => els.forEach((g, i) => {
+      g.classList.toggle('sel', sel.includes(i));
+      g.querySelector('.hexbg').style.fill = parcel[i] >= 0 ? TINTS[parcel[i] % TINTS.length] : '';
+    });
+    const why = (a, b, c) => {
+      const [A, B, C] = [tiles[a], tiles[b], tiles[c]], out = [];
+      if (!sameOrDiff(A.s, B.s, C.s)) out.push('shapes');
+      if (!sameOrDiff(A.c, B.c, C.c)) out.push('colors');
+      if (!sameOrDiff(A.n, B.n, C.n)) out.push('counts');
+      return out;
+    };
+    const breakUp = (p) => parcel.forEach((v, j) => v === p && (parcel[j] = -1));
+    const done = () => parcel.every((p) => p >= 0);
+
+    function tap(i) {
+      if (svg.classList.contains('won')) return;
+      if (parcel[i] >= 0) { breakUp(parcel[i]); sel = []; msg.textContent = 'Parcel broken up.'; paint(); return; }
+      sel = sel.includes(i) ? sel.filter((j) => j !== i) : [...sel, i];
+      if (sel.length === 3) {
+        const [a, b, c] = sel, links = [adj(a, b), adj(b, c), adj(a, c)].filter(Boolean).length;
+        const bad = links < 2 ? ['touching'] : why(a, b, c);
+        if (bad.length) {
+          msg.textContent = links < 2 ? 'Those three tiles need to touch.' : `Not a parcel: ${bad.join(' and ')} have two alike and one different.`;
+          const flash = sel; sel = [];
+          flash.forEach((j) => els[j].classList.add('bad'));
+          setTimeout(() => flash.forEach((j) => els[j].classList.remove('bad')), 700);
+        } else {
+          sel.forEach((j) => (parcel[j] = made));
+          made++; sel = [];
+          msg.textContent = done() ? 'Solved! There are 200 boards to play at parcelsgame.com.' : 'Nice parcel.';
+          if (done()) svg.classList.add('won');
+        }
+      }
+      paint();
+    }
+    box.querySelector('.hint').addEventListener('click', () => {
+      if (svg.classList.contains('won')) return;
+      // Place the first solution parcel not already made, breaking up anything in its way.
+      const next = raw.sol.find((p) => !(parcel[p[0]] >= 0 && p.every((j) => parcel[j] === parcel[p[0]])));
+      if (!next) return;
+      next.forEach((j) => parcel[j] >= 0 && breakUp(parcel[j]));
+      next.forEach((j) => (parcel[j] = made));
+      made++; sel = [];
+      msg.textContent = done() ? 'Solved, with a little help.' : 'Here is one parcel from the answer.';
+      if (done()) svg.classList.add('won');
+      paint();
+    });
+    box.querySelector('.reset').addEventListener('click', () => {
+      parcel.fill(-1); sel = []; made = 0;
+      svg.classList.remove('won');
+      msg.textContent = intro;
+      paint();
+    });
+  });
+</script>
