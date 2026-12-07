@@ -1,6 +1,7 @@
 ---
 // The opening scene: Medicine Bow Peak and Sugarloaf over Lake Marie. The ridge, gullies and trees are
-// drawn by src/scripts/scene.js; the sky colours follow the time of day in Laramie.
+// drawn by src/scripts/scene.js; the sky colours follow the time of day in the Snowy Range, and
+// dragging the sun or moon changes it.
 const { profile } = Astro.props;
 ---
 <section class="hero" id="top">
@@ -10,14 +11,37 @@ const { profile } = Astro.props;
         <stop offset="0" style="stop-color:var(--sky-bot)" /><stop offset="1" style="stop-color:var(--sky-top)" />
       </linearGradient>
       <radialGradient id="halo">
-        <stop offset="0" stop-color="#fff" stop-opacity=".45" /><stop offset="1" stop-color="#fff" stop-opacity="0" />
+        <stop offset="0" style="stop-color:var(--halo, #fff)" stop-opacity=".5" /><stop offset="1" style="stop-color:var(--halo, #fff)" stop-opacity="0" />
       </radialGradient>
-      <symbol id="tree" viewBox="0 0 40 120"><path d="M20 0L28 30H24L33 60H27L38 95H22V120H18V95H2L13 60H7L16 30H12Z" /></symbol>
+      <radialGradient id="sunFace" cx="40%" cy="38%" r="70%">
+        <stop offset="0" style="stop-color:var(--sun-core, #fffbea)" /><stop offset=".6" style="stop-color:var(--sun-mid, #ffe7a3)" /><stop offset="1" style="stop-color:var(--sun-edge, #ffc56b)" />
+      </radialGradient>
+      <radialGradient id="moonFace" cx="40%" cy="35%" r="75%">
+        <stop offset="0" stop-color="#ffffff" /><stop offset="1" stop-color="#c9cfe6" />
+      </radialGradient>
+      <clipPath id="moonClip"><circle r="28" /></clipPath>
+      <!-- tree shapes (spruce, pine, aspens) are added here by scene.js -->
     </defs>
     <g class="layer" data-d="2" id="stars" style="opacity:var(--stars)"></g>
     <g class="layer" data-d="4"><g id="orb">
-      <circle r="90" fill="url(#halo)" />
-      <circle id="orbDisc" r="30" fill="#fff6dc" />
+      <circle id="orbHalo" r="120" fill="url(#halo)" />
+      <!-- the sun: slowly turning rays around a warm disc -->
+      <g id="sun">
+        <g class="rays">{Array.from({ length: 16 }, (_, i) => (
+          <path d={i % 2 ? 'M-3 -46L0 -60 3 -46Z' : 'M-4.5 -45L0 -70 4.5 -45Z'} transform={`rotate(${i * 22.5})`} />
+        ))}</g>
+        <circle r="38" fill="url(#sunFace)" />
+        <circle r="38" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5" />
+      </g>
+      <!-- the moon: craters, and tonight's real phase (the lit part is drawn by scene.js) -->
+      <g id="moon">
+        <circle r="28" fill="#4a5478" />
+        <path id="moonLit" fill="url(#moonFace)" d="" />
+        <g fill="#9aa1bd" opacity=".3" clip-path="url(#moonClip)">
+          <circle cx="-9" cy="-8" r="6" /><circle cx="8" cy="6" r="7.5" /><circle cx="-4" cy="12" r="3.5" /><circle cx="12" cy="-11" r="3" /><circle cx="-15" cy="5" r="2.5" /><circle cx="2" cy="-17" r="2.2" />
+        </g>
+        <circle r="28" fill="none" stroke="#dfe6ff" stroke-opacity=".45" stroke-width="1.2" />
+      </g>
     </g></g>
     <g class="layer" data-d="8">
       <path style="fill:var(--far)" d="M-120 520L0 480 90 440 180 468 300 410 420 452 520 425 640 470 900 470 1180 380 1280 340 1380 392 1480 362 1600 405 1720 430V900H-120Z" />
@@ -58,9 +82,12 @@ const { profile } = Astro.props;
   <div class="intro">
     <h1>{profile.name}</h1>
     {profile.tagline && <p>{profile.tagline}</p>}
-    <div class="btns">
-      <a class="btn primary" href="#trail">Start the hike ↓</a>
-      <a class="btn" href="#contact">Have an idea?</a>
+    <div class="cta">
+      <!-- a routed wooden trail sign, like the ones at the trailhead -->
+      <a class="trailsign" href="#trail">
+        <span class="plank"><span class="kicker">Trailhead</span><span class="go">Start the hike</span></span>
+      </a>
+      <a class="idea" href="#contact">Have an idea? <span aria-hidden="true">Let's talk →</span></a>
     </div>
   </div>
 
@@ -79,9 +106,17 @@ const { profile } = Astro.props;
     </nav>
   )}
 
+  <!-- Grab the sun or moon and drag it to change the time (or focus it and use the arrow keys). -->
+  <div class="skyclock" id="skyClock">
+    <div class="handle" id="sunHandle" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="24"
+      aria-label="Time of day in the Snowy Range. Drag the sun or moon, or use the arrow keys."></div>
+  </div>
+  <a class="ahead" href="#trail" aria-label="Scroll down to the projects">
+    <span>Scroll</span>
+    <svg viewBox="0 0 24 44" aria-hidden="true"><path class="dash" d="M12 2v26" /><path d="M5 30l7 8 7-8" /></svg>
+  </a>
   <div class="clock">
-    <output for="hour"><span id="clockWhere">Laramie</span><span class="sep" aria-hidden="true"></span><span id="clockWhen"></span></output>
-    <input id="hour" type="range" min="0" max="24" step="0.25" aria-label="Time of day in the scene" />
+    <output><span id="clockWhere">Now in the Snowy Range</span><span class="sep" aria-hidden="true"></span><span id="clockWhen"></span></output>
     <button id="now" type="button" hidden>Now</button>
   </div>
 </section>
@@ -96,29 +131,81 @@ const { profile } = Astro.props;
   .intro::before { content: ''; position: absolute; z-index: -1; inset: -70px -90px -60px -140px; background: radial-gradient(closest-side, rgba(6, 12, 24, 0.2), transparent); pointer-events: none; }
   h1 { font-weight: 900; font-size: clamp(46px, 8vw, 96px); line-height: 0.95; margin: 0 0 14px; letter-spacing: -0.02em; }
   .intro p { font-size: clamp(17px, 2vw, 20px); margin: 0 0 20px; max-width: 34ch; font-weight: 600; }
-  .intro .btn { background: rgba(8, 16, 26, 0.42); backdrop-filter: blur(6px); border-color: rgba(255, 255, 255, 0.4); color: #fff; text-shadow: none; }
-  .intro .btn:hover { background: rgba(8, 16, 26, 0.6); }
-  .intro .btn.primary { background: var(--cream); color: #3a2412; border-color: transparent; }
+  .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; text-shadow: none; }
+  /* the sign: a plank with a pointed end, cut by clip-path; the drop-shadow sits on the wrapper since clip-path clips box-shadow */
+  .cta { filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35)); }
+  /* the plank's pointed end is a clip-path; the focus ring is drop-shadows on the link around it,
+     since outlines and box-shadows ignore clip-path and would draw a plain rectangle */
+  .trailsign { display: block; text-decoration: none; color: var(--cream); border-radius: 0; transition: transform 0.2s, filter 0.15s; }
+  .plank {
+    position: relative; isolation: isolate; display: grid; padding: 9px 46px 10px 20px;
+    background: var(--sign-edge); clip-path: polygon(0 0, calc(100% - 26px) 0, 100% 50%, calc(100% - 26px) 100%, 0 100%);
+  }
+  .plank::before {
+    content: ''; position: absolute; inset: 3px; z-index: -1; clip-path: polygon(0 0, calc(100% - 25px) 0, 100% 50%, calc(100% - 25px) 100%, 0 100%);
+    background: repeating-linear-gradient(176deg, transparent 0 7px, rgba(0, 0, 0, 0.07) 7px 9px), linear-gradient(var(--sign), #5a381c);
+  }
+  .trailsign .kicker { font-size: 11px; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; opacity: 0.75; }
+  .trailsign .go { font-size: clamp(19px, 2vw, 22px); font-weight: 900; letter-spacing: 0.01em; line-height: 1.1; text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.45); }
+  .trailsign:hover { transform: translateX(4px); }
+  .trailsign:focus-visible {
+    outline: none;
+    /* a 2px dark gap, then a 3px ring in the site's focus colour */
+    --g: rgba(8, 14, 22, 0.85);
+    filter: drop-shadow(2px 0 0 var(--g)) drop-shadow(-2px 0 0 var(--g)) drop-shadow(0 2px 0 var(--g)) drop-shadow(0 -2px 0 var(--g))
+      drop-shadow(3px 0 0 var(--glow)) drop-shadow(-3px 0 0 var(--glow)) drop-shadow(0 3px 0 var(--glow)) drop-shadow(0 -3px 0 var(--glow));
+  }
+  .idea:focus-visible { outline: 3px solid var(--glow); outline-offset: 3px; border-radius: 999px; }
+  .idea { color: #fff; font-weight: 700; font-size: 15px; text-decoration: none; padding: 9px 16px; border-radius: 999px; background: rgba(8, 14, 22, 0.5); backdrop-filter: blur(8px); }
+  .idea span { color: var(--cream); border-bottom: 2px solid rgba(243, 230, 196, 0.5); transition: border-color 0.2s; }
+  .idea:hover span { border-color: var(--cream); }
+  /* scroll cue: a little trail running off the bottom of the scene */
+  .ahead { position: absolute; z-index: 3; left: 50%; bottom: 16px; translate: -50% 0; display: grid; justify-items: center; gap: 4px; color: #fff; text-decoration: none; font-size: 11px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); transition: opacity 0.4s; }
+  .ahead svg { box-sizing: content-box; padding: 6px 12px; border-radius: 999px; background: rgba(8, 14, 22, 0.5); backdrop-filter: blur(8px); width: 18px; height: 34px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5)); animation: bob 1.8s ease-in-out infinite; }
+  .ahead .dash { stroke-dasharray: 3 5; animation: walk 0.9s linear infinite; }
+  .ahead.gone { opacity: 0; pointer-events: none; }
+  @keyframes bob { 50% { transform: translateY(5px); } }
+  @keyframes walk { to { stroke-dashoffset: -8; } }
+  @media (prefers-reduced-motion: reduce) { .ahead svg, .ahead .dash { animation: none; } }
+  /* phones: the clock takes the bottom right, so the cue moves to the left */
+  @media (max-width: 600px) { .ahead { left: max(5vw, 20px); translate: none; } }
   .social { position: absolute; z-index: 3; top: 16px; right: max(3vw, 14px); display: flex; gap: 8px; }
   .social a { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; color: #fff; background: rgba(8, 14, 22, 0.45); backdrop-filter: blur(6px); border: 1px solid rgba(255, 255, 255, 0.3); transition: background 0.2s, transform 0.2s; }
   .social a:hover { background: rgba(8, 14, 22, 0.7); transform: translateY(-2px); }
   .social a:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
   .social svg { width: 20px; height: 20px; fill: currentColor; }
-  .clock { position: absolute; z-index: 3; right: max(3vw, 14px); bottom: 18px; display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 16px; border-radius: 999px; background: rgba(8, 14, 22, 0.55); backdrop-filter: blur(8px); color: #fff; font-size: 14px; font-weight: 600; }
-  .clock output { white-space: nowrap; min-width: 10.5em; }
+  /* the clock rides on the sun: positioned by scene.js at the orb's centre */
+  .skyclock { position: absolute; z-index: 3; left: 0; top: 0; width: 0; height: 0; }
+  .handle { position: absolute; left: -50px; top: -50px; width: 100px; height: 100px; border-radius: 50%; cursor: grab; touch-action: none; }
+  .handle:active, .skyclock.dragging .handle { cursor: grabbing; }
+  .handle:focus-visible { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.6); }
+  .handle:focus { outline: none; }
   .sep { display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: 0.7; margin: 0 0.6em; vertical-align: middle; }
-  .clock input { width: clamp(110px, 18vw, 200px); accent-color: var(--glow); height: 28px; }
-  .clock button { min-height: 32px; padding: 0 12px; border-radius: 999px; border: 0; background: var(--cream); color: #3a2412; font: 800 13px var(--font); cursor: pointer; }
+  .clock { position: absolute; z-index: 3; right: max(3vw, 14px); bottom: 18px; display: flex; align-items: center; gap: 10px; padding: 8px 16px; border-radius: 999px; background: rgba(8, 14, 22, 0.55); backdrop-filter: blur(8px); color: #fff; font-size: 14px; font-weight: 600; }
+  .clock:has(button:not([hidden])) { padding-right: 8px; }
+  .clock output { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .clock button { min-height: 30px; padding: 0 12px; border-radius: 999px; border: 0; background: var(--cream); color: #3a2412; font: 800 13px var(--font); cursor: pointer; }
   .clock button[hidden] { display: none; }
+  .rays { fill: var(--sun-edge, #ffc56b); opacity: 0.75; transform-box: fill-box; transform-origin: center; animation: turn 90s linear infinite; }
+  @keyframes turn { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .rays { animation: none; } }
   /* tall screens: drop the scene so the peak shows below the title */
-  @media (max-aspect-ratio: 4/5) { .scene { inset: auto 0 0 0; height: 78%; } }
-  @media (max-width: 700px) {
-    .clock { left: 14px; right: 14px; justify-content: space-between; }
-    .clock input { flex: 1; }
+  /* phones: a shorter scene zooms out, so the lake and aspens stay in frame instead of just the rock face */
+  @media (max-aspect-ratio: 4/5) {
+    /* ...and it sits on a strip of forest that holds the clock and scroll cue, so they don't cover the lake */
+    .scene { inset: auto 0 56px 0; height: min(50%, 105vw); }
+    .hero::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 57px; background: var(--forest); }
+    .clock { bottom: 10px; }
+    .ahead { bottom: 6px; }
+    .ahead span { display: none; }
   }
 </style>
 
 <script>
   import { startScene } from '../scripts/scene.js';
   startScene(document.querySelector('.hero'));
+  // hide the scroll cue once the hike has started
+  const ahead = document.querySelector('.ahead');
+  const seen = () => ahead.classList.toggle('gone', scrollY > 60);
+  addEventListener('scroll', seen, { passive: true }); seen();
 </script>

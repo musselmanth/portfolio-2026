@@ -1,0 +1,64 @@
+<!-- The real Ballot Beaver (SVG and CSS copied from albanyballotbeaver.com into /embeds/beaver.svg
+     and /embeds/beaver.css) acting out election night on a loop: check the clerk's site, find
+     nothing, pass the time, check again, and dance when the results are in. Tap it to skip ahead.
+     Each pose is just a class on the <svg>: bvr-twiddling, bvr-reading, bvr-knitting,
+     bvr-gnawing, bvr-checking, bvr-sad, bvr-dancing, bvr-asleep (plus bvr-screenOn to light the laptop). -->
+<link rel="stylesheet" href="/embeds/beaver.css">
+<div class="bb">
+  <button type="button" class="stage" aria-label="Poke the beaver"></button>
+  <p class="say" aria-live="polite">Waiting for the polls to close…</p>
+</div>
+
+<style>
+  .bb { display: grid; justify-items: center; gap: 4px; padding: 14px 16px 16px; min-height: 170px; background: radial-gradient(120% 90% at 50% 0%, #ea7350, #d9532f); }
+  .stage { display: block; width: min(100%, 320px); aspect-ratio: 220 / 160; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 12px; }
+  .stage:focus-visible { outline: 2px solid var(--cream); outline-offset: 4px; }
+  .stage svg { display: block; width: 100%; height: auto; }
+  .say { margin: 0; min-height: 1.4em; color: #f6f1e4; font-weight: 800; font-size: 15px; letter-spacing: 0.02em; text-align: center; text-shadow: 0 1px 2px rgba(58, 34, 22, 0.35); }
+</style>
+
+<script>
+  (async () => {
+    const box = document.querySelector('.bb'), stage = box.querySelector('.stage'), say = box.querySelector('.say');
+    stage.innerHTML = await (await fetch('/embeds/beaver.svg')).text();
+    const svg = stage.querySelector('svg');
+    const WAIT = ['twiddling', 'reading', 'knitting', 'gnawing'];
+    const SAY = {
+      twiddling: 'Twiddling my thumbs till the next check…',
+      reading: 'Reading about dams till the next check…',
+      knitting: 'Knitting an election-night scarf…',
+      gnawing: 'Snacking on aspen till the next check…',
+      checking: 'Checking the county clerk’s site…',
+      sad: 'No results yet. Back in two minutes!',
+      dancing: 'Results are in!',
+    };
+    // one election night, sped up: [mood, seconds]
+    const night = () => {
+      const steps = [];
+      for (let i = 0; i < 3; i++) steps.push([WAIT[(i + Math.floor(Math.random() * 4)) % 4], 5], ['checking', 2.2], ['sad', 2.4]);
+      steps.pop(); steps.pop(); // the last check finds results
+      steps.push(['checking', 2.2], ['dancing', 6]);
+      return steps;
+    };
+    const set = (mood) => {
+      svg.setAttribute('class', `bvr-beaver bvr-${mood}${mood === 'checking' || mood === 'dancing' ? ' bvr-screenOn' : ''}`);
+      say.textContent = SAY[mood];
+    };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { set('dancing'); return; }
+    let steps = night(), i = 0, timer = 0, running = false;
+    const play = () => {
+      clearTimeout(timer);
+      if (i >= steps.length) { steps = night(); i = 0; }
+      const [mood, secs] = steps[i++];
+      set(mood);
+      timer = setTimeout(play, secs * 1000);
+    };
+    set(steps[0][0]);
+    stage.addEventListener('click', () => { running = true; play(); });
+    // only act it out while it's on screen
+    new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !running) { running = true; play(); }
+      else if (!e.isIntersecting && running) { running = false; clearTimeout(timer); }
+    }).observe(box);
+  })();
+</script>

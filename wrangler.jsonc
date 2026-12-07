@@ -1,24 +1,34 @@
 {
-  "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "tommusselman-com",
-  "compatibility_date": "2026-11-01",
-  "compatibility_flags": ["nodejs_compat"],
-  "observability": { "enabled": true },
-
-  // site.json (all the text) and uploaded images live here. Create once:
-  //   npx wrangler r2 bucket create tommusselman-content
-  "r2_buckets": [{ "binding": "CONTENT", "bucket_name": "tommusselman-content" }],
-
-  // Cloudflare Access protects /admin and /api/admin. Fill these in after creating the
-  // Access application (see README): your team domain and the application's AUD tag.
-  "vars": {
-    "ACCESS_TEAM_DOMAIN": "",
-    "ACCESS_AUD": ""
-  }
-
-  // When ready to switch the domain over from AWS, uncomment:
-  // "routes": [
-  //   { "pattern": "tommusselman.com", "custom_domain": true },
-  //   { "pattern": "www.tommusselman.com", "custom_domain": true }
-  // ]
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "tommusselman-com",
+	"compatibility_date": "2026-11-01",
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
+	"observability": {
+		"enabled": true
+	},
+	// site.json (all the text) and uploaded images live here. Create once:
+	//   npx wrangler r2 bucket create tommusselman-content
+	"r2_buckets": [
+		{
+			"binding": "CONTENT",
+			"bucket_name": "tommusselman-content"
+		},
+		{
+			"bucket_name": "tommusselman-content",
+			"binding": "tommusselman_content"
+		}
+	],
+	// Cloudflare Access protects /admin and /api/admin. Fill these in after creating the
+	// Access application (see README): your team domain and the application's AUD tag.
+	"vars": {
+		"ACCESS_TEAM_DOMAIN": "steep-bar-06c9.cloudflareaccess.com",
+		"ACCESS_AUD": "75ca39d3eb1e99343526db583fbfe1184b862b3f03e1584a9b807179b7a43795"
+	},
+	// When ready to switch the domain over from AWS, uncomment:
+	"routes": [
+	  { "pattern": "tommusselman.com", "custom_domain": true },
+	  { "pattern": "www.tommusselman.com", "custom_domain": true }
+	]
 }

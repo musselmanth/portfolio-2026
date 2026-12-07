@@ -2,7 +2,8 @@
 
 A one-page portfolio built as a hike up Medicine Bow Peak: projects are waypoints on the trail,
 smaller ones are side trails, and the About section is at the summit. The sky follows the time of
-day in Laramie.
+day in the Snowy Range, with a real moon phase at night. Each page load plays a quick
+time-lapse from midnight, and you can drag the sun or moon to change the time.
 
 [Astro](https://astro.build) server-rendered on a Cloudflare Worker. All text lives in one
 `site.json` in R2, and images are stored in the same bucket. You edit both from `/admin`, which
@@ -27,21 +28,44 @@ Add `?hour=19.4` to the URL to see the scene at a given time (here, alpenglow).
 | Path | What's in it |
 | --- | --- |
 | `src/pages/index.astro` | The page: hero, trail (with side trails), summit |
-| `src/pages/admin.astro` | The editor: profile, call to action, headshot, projects (order, tier, links, screenshots) |
+| `src/pages/admin.astro` | The editor: profile, call to action, headshot, projects (order, tier, links, screenshots, interactive element with live preview) |
 | `src/pages/api/admin/site.js` | GET and PUT the whole `site.json` (each save keeps the old copy under `history/`) |
 | `src/pages/api/admin/upload.js` | Image upload to R2 (`media/<uuid>.<ext>`); the admin page resizes images first |
 | `src/pages/media/[...key].js` | Serves uploaded images |
 | `src/middleware.js` | Checks the Cloudflare Access token on `/admin` and `/api/admin/*` |
 | `src/lib/content.js` | Load, clean and save content |
-| `src/lib/seed.json` | Starter content |
-| `src/components/Hero.astro`, `src/scripts/scene.js` | The mountain scene, time-of-day sky, parallax and snow |
+| `src/lib/seed.json`, `seed.js` | Starter content; `seed.js` adds each project's interactive element from `src/embeds/` |
+| `src/lib/embed.js` | Wraps an interactive element's code into the framed page it runs in |
+| `src/components/Hero.astro`, `src/scripts/scene.js` | The mountain scene, time-of-day sky (draggable sun and moon, time-lapse), parallax and snow |
 | `src/components/Trail.astro`, `Waypoint.astro`, `SideTrail.astro` | The trail that draws itself, each project card, and the smaller projects that branch off it |
-| `src/components/art/*` | Each waypoint's drawing, including the election guide's district map, the playable Parcels board and the live legislator lookup |
-| `scripts/build-election-map.mjs`, `src/data/election-map.json` | Builds the election map: district shapes from `~/projects/election-guide-2026` and results from the live guide. Rerun with `node scripts/build-election-map.mjs` |
+| `src/embeds/<project id>.html` | The starting code for each project's interactive element |
+| `public/embeds/` | Files the interactive elements load: the election map data and the Ballot Beaver drawing |
+| `scripts/build-election-map.mjs` | Builds `public/embeds/election-map.json`: district shapes from `~/projects/election-guide-2026` and candidates from the live guide. Rerun with `node scripts/build-election-map.mjs` |
 | `src/components/Summit.astro` | About, call to action and contact |
 
-A project shows an uploaded screenshot if it has one. Otherwise it shows its built-in drawing
-(`art`), and if `art` is `none` it shows no picture.
+## Interactive elements
+
+Each project can have an interactive element: a block of HTML, with its own `<style>` and
+`<script>`, that you write in `/admin` under **Interactive element**, with a live preview at card
+and phone width. If it's empty, the card shows the uploaded screenshot instead, or no picture.
+
+- It runs in an iframe (`srcdoc`), so its CSS and JS can't affect the page, and an error in it
+  can't break anything else. The frame resizes itself to fit what's inside.
+- So the page doesn't jump when a frame loads, it starts at a saved height. The admin preview
+  measures it as you work (desktop at 530px, phones at 267px when you tick **Phone width**) and
+  stores it with the project as `embedHeight` and `embedHeightPhone`.
+- It gets the site's colours and font as CSS variables (`--ink`, `--muted`, `--cream`, `--glow`,
+  `--font`, ...), a transparent background, and links that open in the main window. See
+  `src/lib/embed.js`.
+- It runs on the site's own origin, so it can load files from `public/` (for example
+  `fetch('/embeds/election-map.json')`) or uploads from `/media/...`. Keep big data in files like
+  that rather than pasting it into the code box.
+- **Card style** gives the whole card a different look: the trail's green, neon (Radgammon) or
+  midnight (Parcels).
+
+`src/embeds/` holds the code each project started with. After the first save from `/admin`, the
+copy in R2 is the live one: changing a file in `src/embeds/` doesn't change the site until you
+paste it into `/admin`.
 
 ## First deploy
 

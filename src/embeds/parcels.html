@@ -1,13 +1,6 @@
----
-// A real, playable Parcels board (the first Easy puzzle from parcelsgame.com). Tap three touching
-// tiles to make a parcel; tap a parcel to break it up. Symbols and colours match the game.
-const PUZZLE = {
-  c: [0, -2, 1, -2, 2, -2, -1, -1, 0, -1, 1, -1, 2, -1, -2, 0, -1, 0, 1, 0, 2, 0, -2, 1, -1, 1, 0, 1, 1, 1, -2, 2, -1, 2, 0, 2],
-  t: '213222221201223332102211101333121322033233312133122311',
-  sol: [[0, 1, 3], [2, 6, 9], [4, 5, 8], [10, 13, 14], [7, 11, 15], [12, 16, 17]],
-};
----
-<div class="pz" data-puzzle={JSON.stringify(PUZZLE)}>
+<!-- A real, playable Parcels board (the first Easy puzzle from parcelsgame.com). Tap three
+     touching tiles to make a parcel; tap a parcel to break it up. Symbols and colours match the game. -->
+<div class="pz">
   <svg class="board" role="group" aria-label="Parcels puzzle board"></svg>
   <div class="bar">
     <p class="msg" aria-live="polite">Make 6 parcels of 3 touching tiles. In each, shapes, colors and counts are all the same or all different.</p>
@@ -17,17 +10,18 @@ const PUZZLE = {
     </div>
   </div>
 </div>
+
 <style>
-  .pz { padding: 12px 14px 16px; color: #efedff; }
+  .pz { padding: 12px 14px 16px; color: #efedff; background: #0d0b1f; }
   .board { display: block; width: 100%; max-width: 380px; height: auto; margin: 0 auto; touch-action: manipulation; user-select: none; }
-  .board :global(.tile) { cursor: pointer; }
-  .board :global(.tile .hexbg) { fill: #1a1634; stroke: rgba(255, 255, 255, 0.1); stroke-width: 2; transition: fill 0.3s, stroke 0.2s; }
-  .board :global(.tile:hover .hexbg) { stroke: rgba(255, 255, 255, 0.35); }
-  .board :global(.tile.sel .hexbg) { stroke: #efedff; stroke-width: 5; }
-  .board :global(.tile.bad .hexbg) { stroke: #ff5a7a; stroke-width: 5; }
-  .board :global(.tile:focus-visible .hexbg) { stroke: #f39a6b; stroke-width: 5; }
-  .board :global(.tile:focus) { outline: none; }
-  .board.won :global(.tile .hexbg) { animation: gold 1.4s ease-in-out 2; }
+  .board .tile { cursor: pointer; }
+  .board .tile .hexbg { fill: #1a1634; stroke: rgba(255, 255, 255, 0.1); stroke-width: 2; transition: fill 0.3s, stroke 0.2s; }
+  .board .tile:hover .hexbg { stroke: rgba(255, 255, 255, 0.35); }
+  .board .tile.sel .hexbg { stroke: #efedff; stroke-width: 5; }
+  .board .tile.bad .hexbg { stroke: #ff5a7a; stroke-width: 5; }
+  .board .tile:focus-visible .hexbg { stroke: #f39a6b; stroke-width: 5; }
+  .board .tile:focus { outline: none; }
+  .board.won .tile .hexbg { animation: gold 1.4s ease-in-out 2; }
   @keyframes gold { 50% { fill: #6b5514; } }
   .bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-top: 10px; }
   .msg { margin: 0; font-size: 14px; color: #c9c4ef; flex: 1 1 240px; }
@@ -35,7 +29,15 @@ const PUZZLE = {
   .tools button { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(239, 237, 255, 0.25); background: rgba(239, 237, 255, 0.06); color: #efedff; font: 800 13px var(--font); cursor: pointer; }
   .tools button:hover { background: rgba(239, 237, 255, 0.14); }
 </style>
+
 <script>
+  // The first Easy puzzle from parcelsgame.com: c = axial hex coordinates (q, r pairs),
+  // t = three digits per tile (shape, colour, count), sol = one solution, used by Hint.
+  const PUZZLE = {
+    c: [0, -2, 1, -2, 2, -2, -1, -1, 0, -1, 1, -1, 2, -1, -2, 0, -1, 0, 1, 0, 2, 0, -2, 1, -1, 1, 0, 1, 1, 1, -2, 2, -1, 2, 0, 2],
+    t: '213222221201223332102211101333121322033233312133122311',
+    sol: [[0, 1, 3], [2, 6, 9], [4, 5, 8], [10, 13, 14], [7, 11, 15], [12, 16, 17]],
+  };
   const NS = 'http://www.w3.org/2000/svg';
   const COLORS = ['#9d8cff', '#ff3b5c', '#ffd43b', '#2bff88'];
   const NAMES = { s: ['circle', 'square', 'triangle', 'bolt'], c: ['violet', 'red', 'yellow', 'green'] };
@@ -47,7 +49,7 @@ const PUZZLE = {
   const sameOrDiff = (a, b, c) => (a === b && b === c) || (a !== b && b !== c && a !== c);
 
   document.querySelectorAll('.pz').forEach((box) => {
-    const raw = JSON.parse(box.dataset.puzzle);
+    const raw = PUZZLE;
     const N = raw.c.length / 2;
     const cells = [...Array(N)].map((_, i) => [raw.c[2 * i], raw.c[2 * i + 1]]);
     const tiles = cells.map((_, i) => ({ s: +raw.t[3 * i], c: +raw.t[3 * i + 1], n: +raw.t[3 * i + 2] }));

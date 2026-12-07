@@ -70,5 +70,5 @@ for (const c of all) {
 for (const r of Object.values(races)) r.sort((a, b) => a.name.localeCompare(b.name));
 
 const out = { w: W, h: H, guide: GUIDE, house: layer(house, 'H', 'SLDLST'), senate: layer(senate, 'S', 'SLDUST'), races };
-writeFileSync(new URL('../src/data/election-map.json', import.meta.url), JSON.stringify(out));
+writeFileSync(new URL('../public/embeds/election-map.json', import.meta.url), JSON.stringify(out));
 console.log(`wrote election-map.json: ${out.house.length} House, ${out.senate.length} Senate districts, ${Object.keys(races).length} races, ${(JSON.stringify(out).length / 1024).toFixed(0)} KB`);

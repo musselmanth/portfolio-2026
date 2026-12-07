@@ -7,12 +7,14 @@
   color-scheme: dark;
   --sky-top: #2f7fd8; --sky-bot: #bfe0f7; --far: #8fa9c6; --rock: #fbfbf8; --shade: #b4bfcd;
   --ridge: #2c4a3c; --forest: #17291f; --stars: 0;
-  --spruce: #0f2019; --spruce-2: #163027; --spruce-3: #1d3a2f;
+  --spruce: #0f2019; --spruce-2: #163027; --spruce-3: #1d3a2f; --alpine: #17252a; /* above treeline: cold slate */
   --ink: #e9f0ea; --muted: #a9bdb0; --line: rgba(233, 240, 234, 0.12);
   --glow: #f39a6b; --sign: #6b4423; --sign-edge: #8a5b33; --cream: #f3e6c4;
   --font: Overpass, system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 * { box-sizing: border-box; min-width: 0; }
+/* no grey box flashing over things you tap on phones; buttons and links have their own hover, active and focus styles */
+html { -webkit-tap-highlight-color: transparent; }
 html { scroll-behavior: smooth; scroll-padding-top: 24px; }
 body { margin: 0; background: var(--spruce); color: var(--ink); font: 17px/1.6 var(--font); overflow-x: clip; -webkit-font-smoothing: antialiased; }
 a { color: inherit; }

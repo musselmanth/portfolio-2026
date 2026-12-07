@@ -1,44 +1,12 @@
----
-// A small copy of the Portfolio Rebalancer's results, in the app's own dark theme: the plan's
-// orders as tap-to-copy chips (the way you paste them into Fidelity), with a cursor copying
-// each one, then the before-and-after mix sliding to target. Sample numbers.
-const ORDERS = [
-  { amt: '≈ $1,440.00', chips: [['Sell', 'FXNAX'], ['Buy', 'FTIHX'], ['Shares', '138.462']] },
-  { amt: '≈ $1,296.00', chips: [['Sell', 'FXNAX'], ['Buy', 'FXAIX'], ['Shares', '124.615']] },
-];
-const MIX = [
-  { sym: 'FXAIX', now: 57.07, tgt: 60 },
-  { sym: 'FTIHX', now: 21.74, tgt: 25 },
-  { sym: 'FXNAX', now: 21.2, tgt: 15 },
-];
-const copy = '<svg class="ci copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><svg class="ci ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
----
-<div class="rb" aria-label="Example rebalancing plan: two exchanges, copied one value at a time" role="img">
-  <div class="head"><b>Orders</b><span>2 orders · $44,160</span></div>
-  <ol class="orders">
-    {ORDERS.map((o, i) => (
-      <li>
-        <span class="num">{i + 1}</span>
-        <div class="o">
-          <div class="ohead"><span class="badge">Exchange</span><span class="amt">{o.amt}</span></div>
-          <div class="chips">
-            {o.chips.map(([k, v]) => (
-              <span class="chip"><small><span>{k}</span><Fragment set:html={copy} /></small><b>{v}</b></span>
-            ))}
-          </div>
-        </div>
-      </li>
-    ))}
-  </ol>
+<!-- A small copy of the Portfolio Rebalancer's results, in the app's own dark theme: the plan's
+     orders as tap-to-copy chips (the way you paste them into Fidelity), with a cursor copying each
+     one, then the before-and-after mix sliding to target. Edit ORDERS and MIX below to change it. -->
+<div class="rb" role="img" aria-label="Example rebalancing plan: two exchanges, copied one value at a time">
+  <div class="head"><b>Orders</b><span class="total"></span></div>
+  <ol class="orders"></ol>
   <div class="mix">
     <div class="mixhead"><b>Before and after</b><span class="state">Now</span></div>
-    {MIX.map((m) => (
-      <div class="bar" style={`--now:${m.now}%;--tgt:${m.tgt}%`}>
-        <span class="sym">{m.sym}</span>
-        <span class="track"><i></i><em></em></span>
-        <span class="pct" data-now={m.now.toFixed(1) + '%'} data-tgt={m.tgt.toFixed(1) + '%'}>{m.now.toFixed(1)}%</span>
-      </div>
-    ))}
+    <div class="mixrows"></div>
   </div>
   <span class="toast" aria-hidden="true">Copied</span>
   <svg class="cursor" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8-6 1.6L10 19z" /></svg>
@@ -60,11 +28,11 @@ const copy = '<svg class="ci copy" viewBox="0 0 24 24" aria-hidden="true"><rect 
   .chip { display: block; min-width: 0; padding: 4px 8px 5px; border: 1px solid #2c3b36; border-radius: 7px; background: #18221f; transition: background 0.25s, border-color 0.25s, transform 0.12s; }
   .chip small { display: flex; justify-content: space-between; align-items: center; color: #93a39e; font-size: 10px; }
   .chip b { display: block; font-size: 13.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .chip :global(.ci) { flex: none; width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .chip :global(.ci.ok) { display: none; color: #7fd6b8; stroke-width: 2.6; }
+  .chip .ci { flex: none; width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .chip .ci.ok { display: none; color: #7fd6b8; stroke-width: 2.6; }
   .chip.used { background: #173229; border-color: #7fd6b8; }
-  .chip.used :global(.ok) { display: block; }
-  .chip.used :global(.copy) { display: none; }
+  .chip.used .ok { display: block; }
+  .chip.used .copy { display: none; }
   .chip.press { transform: scale(0.95); }
   .mix { margin-top: 10px; padding-top: 10px; border-top: 1px solid #25332f; }
   .state { transition: color 0.3s; }
@@ -87,9 +55,25 @@ const copy = '<svg class="ci copy" viewBox="0 0 24 24" aria-hidden="true"><rect 
 </style>
 
 <script>
+  // Sample plan, as the real app works it out for FXAIX $25,200 / FTIHX $9,600 / FXNAX $9,360
+  // with a 60 / 25 / 15 target.
+  const TOTAL = '2 orders · $44,160';
+  const ORDERS = [
+    { type: 'Exchange', amt: '≈ $1,440.00', chips: [['Sell', 'FXNAX'], ['Buy', 'FTIHX'], ['Shares', '138.462']] },
+    { type: 'Exchange', amt: '≈ $1,296.00', chips: [['Sell', 'FXNAX'], ['Buy', 'FXAIX'], ['Shares', '124.615']] },
+  ];
+  const MIX = [
+    { sym: 'FXAIX', now: 57.07, tgt: 60 },
+    { sym: 'FTIHX', now: 21.74, tgt: 25 },
+    { sym: 'FXNAX', now: 21.2, tgt: 15 },
+  ];
+  const ICONS = '<svg class="ci copy" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg><svg class="ci ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   document.querySelectorAll('.rb').forEach((box) => {
+    box.querySelector('.orders').innerHTML = ORDERS.map((o, i) => `<li><span class="num">${i + 1}</span><div class="o"><div class="ohead"><span class="badge">${o.type}</span><span class="amt">${o.amt}</span></div><div class="chips">${o.chips.map(([k, v]) => `<span class="chip"><small><span>${k}</span>${ICONS}</small><b>${v}</b></span>`).join('')}</div></div></li>`).join('');
+    box.querySelector('.mixrows').innerHTML = MIX.map((m) => `<div class="bar" style="--now:${m.now}%;--tgt:${m.tgt}%"><span class="sym">${m.sym}</span><span class="track"><i></i><em></em></span><span class="pct" data-now="${m.now.toFixed(1)}%" data-tgt="${m.tgt.toFixed(1)}%">${m.now.toFixed(1)}%</span></div>`).join('');
+    box.querySelector('.total').textContent = TOTAL;
     const chips = [...box.querySelectorAll('.chip')], cursor = box.querySelector('.cursor'), toast = box.querySelector('.toast');
     const state = box.querySelector('.state'), pcts = [...box.querySelectorAll('.pct')];
     const finish = (done) => {

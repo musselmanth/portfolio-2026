@@ -37,8 +37,10 @@
         }
       ],
       "image": null,
-      "art": "wyoming",
-      "hidden": false
+      "hidden": false,
+      "theme": "trail",
+      "embedHeight": 398,
+      "embedHeightPhone": 504
     },
     {
       "id": "find-my-legislator",
@@ -63,8 +65,10 @@
         }
       ],
       "image": null,
-      "art": "legislator",
-      "hidden": false
+      "hidden": false,
+      "theme": "trail",
+      "embedHeight": 163,
+      "embedHeightPhone": 252
     },
     {
       "id": "albany-ballot-beaver",
@@ -91,8 +95,10 @@
         }
       ],
       "image": null,
-      "art": "beaver",
-      "hidden": false
+      "hidden": false,
+      "theme": "trail",
+      "embedHeight": 288,
+      "embedHeightPhone": 243
     },
     {
       "id": "portfolio-rebalancer",
@@ -115,8 +121,10 @@
         }
       ],
       "image": null,
-      "art": "rebalance",
-      "hidden": false
+      "hidden": false,
+      "theme": "trail",
+      "embedHeight": 326,
+      "embedHeightPhone": 314
     },
     {
       "id": "parcels",
@@ -140,8 +148,10 @@
         }
       ],
       "image": null,
-      "art": "parcels",
-      "hidden": false
+      "hidden": false,
+      "theme": "midnight",
+      "embedHeight": 419,
+      "embedHeightPhone": 354
     },
     {
       "id": "radgammon",
@@ -165,8 +175,10 @@
         }
       ],
       "image": null,
-      "art": "radgammon",
-      "hidden": false
+      "hidden": false,
+      "theme": "neon",
+      "embedHeight": 252,
+      "embedHeightPhone": 170
     },
     {
       "id": "nicholas-jesse",
@@ -188,8 +200,8 @@
         }
       ],
       "image": null,
-      "art": "none",
-      "hidden": false
+      "hidden": false,
+      "theme": "trail"
     },
     {
       "id": "re-sip-e",
@@ -217,8 +229,8 @@
         }
       ],
       "image": null,
-      "art": "none",
-      "hidden": false
+      "hidden": false,
+      "theme": "trail"
     },
     {
       "id": "en-root",
@@ -240,8 +252,8 @@
         }
       ],
       "image": null,
-      "art": "none",
-      "hidden": false
+      "hidden": false,
+      "theme": "trail"
     },
     {
       "id": "viewing-party",
@@ -260,8 +272,8 @@
         }
       ],
       "image": null,
-      "art": "none",
-      "hidden": false
+      "hidden": false,
+      "theme": "trail"
     },
     {
       "id": "ruby-battleship",
@@ -279,8 +291,8 @@
         }
       ],
       "image": null,
-      "art": "none",
-      "hidden": false
+      "hidden": false,
+      "theme": "trail"
     },
     {
       "id": "escape-room",
@@ -299,8 +311,8 @@
         }
       ],
       "image": null,
-      "art": "none",
-      "hidden": false
+      "hidden": false,
+      "theme": "trail"
     }
   ]
 }

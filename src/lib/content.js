@@ -1,11 +1,12 @@
 // Site content: one JSON document (site.json) in the R2 bucket bound as CONTENT, plus uploaded
 // images under media/. If the bucket has no site.json yet (a fresh deploy, or local dev), the
-// bundled seed.json is used, and the first save from /admin writes it to R2.
+// bundled starter content (seed.js) is used, and the first save from /admin writes it to R2.
 import { env } from 'cloudflare:workers';
-import seed from './seed.json';
+import seed from './seed.js';
 
 const KEY = 'site.json';
-export const ART = ['wyoming', 'legislator', 'beaver', 'rebalance', 'parcels', 'radgammon', 'none'];
+// Card styles: the trail's green, or the neon and midnight looks the games use.
+export const THEMES = ['trail', 'neon', 'midnight'];
 export const KINDS = ['civic', 'game', 'tool'];
 export const TIERS = ['major', 'minor'];
 
@@ -32,6 +33,8 @@ export async function saveSite(input) {
 const json = { httpMetadata: { contentType: 'application/json' } };
 
 // ---- cleaning: whatever comes in, what goes out has the right shape ----
+// a height in pixels: a whole number from 0 (unknown) to 3000
+const px = (v) => Math.min(3000, Math.max(0, Math.round(Number(v) || 0)));
 const str = (v, max = 2000) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const url = (v) => {
   const s = str(v, 500);
@@ -71,7 +74,13 @@ export function normalize(raw) {
         .filter((l) => l.label && l.url)
         .slice(0, 5),
       image: media(q.image),
-      art: pick(q.art, ART, 'none'),
+      // the interactive element: HTML with its own <style> and <script>, shown in a frame
+      embed: typeof q.embed === 'string' ? q.embed.trim().slice(0, 200_000) : '',
+      // how tall the element is once loaded (desktop, phone), so the page can save room for it before
+      // it loads instead of jumping; the admin preview measures these
+      embedHeight: px(q.embedHeight),
+      embedHeightPhone: px(q.embedHeightPhone),
+      theme: pick(q.theme, THEMES, 'trail'),
       hidden: q.hidden === true,
     };
   });

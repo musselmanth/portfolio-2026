@@ -1,18 +1,9 @@
----
-// The real Find My Legislator widget, styled to match this site. The script loads as the card
-// comes near the screen; Google is only called when someone searches. tommusselman.com must be
-// in the Worker's ALLOWED_DOMAINS for lookups to work.
-const WIDGET = 'https://find-my-legislator.tommusselman.com/widget.js';
----
-<div class="fml" data-src={WIDGET}>
-  <div
-    class="host"
-    data-find-my-legislator
-    data-title="Who represents you?"
-    data-intro=""
-    data-match-site="off"
-    data-suggest="off"
-  ></div>
+<!-- The real Find My Legislator widget, styled to match this site. Google is only called when
+     someone searches. The site's domain must be in the widget Worker's ALLOWED_DOMAINS secret for
+     lookups to work (localhost always works). -->
+<div class="fml">
+  <div class="host" data-find-my-legislator data-title="Who represents you?" data-intro=""
+    data-match-site="off" data-suggest="off"></div>
 </div>
 
 <style>
@@ -33,7 +24,7 @@ const WIDGET = 'https://find-my-legislator.tommusselman.com/widget.js';
 </style>
 
 <script>
-  // Extra rules for the parts the widget doesn't expose as variables (its root is open).
+  // Extra rules for the parts the widget doesn't expose as variables (its shadow root is open).
   const SKIN = `
     .fml { padding: 0; border: 0; line-height: 1.3; }
     h2 { font-size: 1.15em; font-weight: 900; margin: 0 0 .5em; }
@@ -68,30 +59,20 @@ const WIDGET = 'https://find-my-legislator.tommusselman.com/widget.js';
     }
   `;
 
-  document.querySelectorAll('.fml').forEach((box) => {
-    const host = box.querySelector('.host');
+  const host = document.querySelector('.host');
+  const s = document.createElement('script');
+  s.src = 'https://find-my-legislator.tommusselman.com/widget.js';
+  s.async = true;
+  s.addEventListener('load', () => {
     // add the skin as soon as the widget attaches its shadow root
-    const skin = () => {
-      if (!host.shadowRoot) return false;
-      const s = document.createElement('style');
-      s.textContent = SKIN;
-      host.shadowRoot.appendChild(s);
-      return true;
-    };
-    const watch = () => {
-      const t = setInterval(() => { if (skin()) clearInterval(t); }, 50);
-      setTimeout(() => clearInterval(t), 15000);
-    };
-    const load = () => {
-      if (document.querySelector(`script[src="${box.dataset.src}"]`)) return watch();
-      const s = document.createElement('script');
-      s.src = box.dataset.src;
-      s.async = true;
-      s.addEventListener('load', watch);
-      document.body.appendChild(s);
-    };
-    new IntersectionObserver((entries, io) => {
-      if (entries.some((e) => e.isIntersecting)) { io.disconnect(); load(); }
-    }, { rootMargin: '600px 0px' }).observe(box);
+    const t = setInterval(() => {
+      if (!host.shadowRoot) return;
+      clearInterval(t);
+      const st = document.createElement('style');
+      st.textContent = SKIN;
+      host.shadowRoot.appendChild(st);
+    }, 30);
+    setTimeout(() => clearInterval(t), 15000);
   });
+  document.body.appendChild(s);
 </script>

@@ -7,18 +7,29 @@ const headshot = mediaUrl(profile.headshot);
 <section class="summit band" id="summit">
   <div class="wrap grid">
     <div class="portrait reveal">
-      {headshot ? (
-        <img src={headshot} alt={`Photo of ${profile.name}`} width="320" height="320" />
-      ) : (
-        <svg viewBox="0 0 200 200" role="img" aria-label="Survey benchmark disc for Medicine Bow Peak, 12,013 feet">
-          <circle cx="100" cy="100" r="96" fill="#b8863b" /><circle cx="100" cy="100" r="88" fill="#d9a85a" stroke="#8f6427" stroke-width="2" />
-          <circle cx="100" cy="100" r="60" fill="none" stroke="#8f6427" stroke-width="1.5" />
-          <path d="M100 58l14 30h-28z" fill="#8f6427" /><path d="M100 112v24M88 124h24" stroke="#8f6427" stroke-width="3" />
-          <path id="bmTop" d="M28 100a72 72 0 0 1 144 0" fill="none" /><path id="bmBot" d="M34 100a66 66 0 0 0 132 0" fill="none" />
-          <text font-size="13" font-weight="900" fill="#5c3f15" letter-spacing="1"><textPath href="#bmTop" startOffset="50%" text-anchor="middle">MEDICINE BOW PEAK</textPath></text>
-          <text font-size="13" font-weight="900" fill="#5c3f15" letter-spacing="1"><textPath href="#bmBot" startOffset="50%" text-anchor="middle">ELEV 12,013 FT</textPath></text>
-        </svg>
-      )}
+      <!-- A survey benchmark disc, like the one on the summit. Your headshot sits in the middle;
+           with none uploaded, the middle shows the benchmark's triangle and cross. -->
+      <svg viewBox="0 0 200 200" role="img" aria-label={headshot ? `Photo of ${profile.name}, framed by a Medicine Bow Peak survey benchmark` : 'Survey benchmark disc for Medicine Bow Peak, 12,013 feet'}>
+        <defs>
+          <clipPath id="bmFace"><circle cx="100" cy="100" r="66" /></clipPath>
+          <path id="bmTop" d="M23 100a77 77 0 0 1 154 0" />
+          <path id="bmBot" d="M19 100a81 81 0 0 0 162 0" />
+        </defs>
+        <circle cx="100" cy="100" r="99" fill="#b8863b" />
+        <circle cx="100" cy="100" r="92" fill="#d9a85a" stroke="#8f6427" stroke-width="2" />
+        <circle cx="100" cy="100" r="68" fill="#cf9c4e" stroke="#8f6427" stroke-width="2" />
+        {headshot ? (
+          <image href={headshot} x="34" y="34" width="132" height="132" preserveAspectRatio="xMidYMid slice" clip-path="url(#bmFace)" />
+        ) : (
+          <g fill="#8f6427"><path d="M100 60l15 31H85z" /><path d="M98.5 110h3v30h-3zM86 123.5h28v3H86z" /></g>
+        )}
+        <g fill="#5c3f15" font-size="11.5" font-weight="900" letter-spacing="1.2">
+          <text><textPath href="#bmTop" startOffset="50%" text-anchor="middle">MEDICINE BOW PEAK</textPath></text>
+          <text><textPath href="#bmBot" startOffset="50%" text-anchor="middle">ELEV 12,013 FT</textPath></text>
+        </g>
+        <!-- little triangles between the two lines of lettering -->
+        <g fill="#8f6427"><path d="M12 100l5.5-3.5v7zM188 100l-5.5-3.5v7z" /></g>
+      </svg>
     </div>
     <div class="about reveal">
       <h2>Hi, I'm {profile.name.split(' ')[0]}</h2>
@@ -43,13 +54,31 @@ const headshot = mediaUrl(profile.headshot);
   </div>
 </section>
 <footer>
-  <p>Made in Laramie, Wyoming. <a href="#top">Back to the trailhead ↑</a></p>
+  <!-- the ridgeline of the peak, as a silhouette leading into the footer -->
+  <svg class="ridge" viewBox="0 0 1600 110" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 110V84L120 72 230 78 330 56 420 62 520 34 600 12 650 20 720 14 820 40 900 36 1010 58 1120 44 1220 22 1270 20 1330 40 1430 60 1520 56 1600 68V110Z" />
+  </svg>
+  <div class="foot">
+    <div class="me">
+      <img class="mono" src="/favicon.svg" alt="" width="48" height="48" />
+      <div><b>{profile.name}</b><span>Laramie, Wyoming</span></div>
+    </div>
+    <p class="marker"><span aria-hidden="true">▲</span> Summit <i aria-hidden="true"></i> 12,013 ft</p>
+    <div class="end">
+      <nav class="icons" aria-label="Elsewhere">
+        {profile.github && <a href={profile.github} aria-label="GitHub" title="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg></a>}
+        {profile.linkedin && <a href={profile.linkedin} aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg></a>}
+        {profile.email && <a href={`mailto:${profile.email}`} aria-label="Email" title="Email"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm1 2.3V17h16V7.3l-8 5.2Zm1.6-.3L12 11.1 18.4 7Z"/></svg></a>}
+      </nav>
+      <a class="top" href="#top">Back to the trailhead <span aria-hidden="true">↑</span></a>
+    </div>
+  </div>
 </footer>
 
 <style>
-  .summit { background: linear-gradient(var(--spruce), color-mix(in srgb, var(--sky-top) 35%, var(--spruce))); position: relative; }
+  .summit { background: linear-gradient(var(--alpine), color-mix(in srgb, var(--sky-top) 35%, var(--alpine))); position: relative; } /* picks up where the trail's climb ends */
   .grid { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: center; }
-  .portrait img, .portrait svg { width: 100%; aspect-ratio: 1; height: auto; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 6px var(--sign), 0 0 0 9px var(--sign-edge), 0 24px 60px rgba(0, 0, 0, 0.45); }
+  .portrait svg { display: block; width: 100%; aspect-ratio: 1; height: auto; border-radius: 50%; box-shadow: 0 0 0 6px var(--sign), 0 0 0 9px var(--sign-edge), 0 24px 60px rgba(0, 0, 0, 0.45); }
   h2 { font-size: clamp(32px, 4.5vw, 48px); font-weight: 900; margin-bottom: 16px; }
   .about p { margin: 0 0 14px; max-width: 62ch; }
   .cta { margin-top: clamp(48px, 7vw, 88px); background: var(--sign); color: var(--cream); border-radius: 20px; padding: clamp(24px, 4vw, 40px); box-shadow: inset 0 0 0 4px var(--sign-edge), 0 8px 0 #3f2713; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 24px 40px; align-items: center; }
@@ -59,10 +88,31 @@ const headshot = mediaUrl(profile.headshot);
   .reach .btn.primary { flex-wrap: wrap; height: auto; padding: 10px 20px; row-gap: 0; }
   .addr { font-weight: 600; opacity: 0.75; overflow-wrap: anywhere; }
   .reach .btn:not(.primary) { color: var(--cream); border-color: rgba(243, 230, 196, 0.35); background: rgba(243, 230, 196, 0.08); }
-  footer { background: color-mix(in srgb, var(--sky-top) 35%, var(--spruce)); padding: 0 max(5vw, 16px) 40px; text-align: center; color: var(--muted); font-size: 14px; }
-  footer a { color: var(--cream); padding: 10px 4px; }
+  footer { --foot: #0a1712; position: relative; background: var(--foot); color: var(--muted); font-size: 14px; }
+  .ridge { position: absolute; left: 0; bottom: calc(100% - 1px); width: 100%; height: clamp(50px, 7vw, 110px); display: block; }
+  .ridge path { fill: var(--foot); }
+  .foot { max-width: 1100px; margin: 0 auto; padding: 22px max(5vw, 16px) 34px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 20px; }
+  .me { display: flex; align-items: center; gap: 12px; }
+  .me div { display: grid; line-height: 1.25; }
+  .me b { color: var(--ink); font-size: 15px; }
+  .mono { display: block; width: 48px; height: 48px; flex: none; } /* the trail marker, same file as the favicon */
+  .marker { margin: 0; display: flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); color: var(--cream); font-size: 12.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; white-space: nowrap; }
+  .marker span { color: var(--glow); font-size: 10px; }
+  .marker i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: 0.6; }
+  .end { display: flex; align-items: center; justify-content: flex-end; gap: 14px; flex-wrap: wrap; }
+  .icons { display: flex; gap: 6px; }
+  .icons a { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: var(--ink); background: rgba(233, 240, 234, 0.06); border: 1px solid var(--line); transition: background 0.2s, transform 0.2s; }
+  .icons a:hover { background: rgba(233, 240, 234, 0.14); transform: translateY(-2px); }
+  .icons svg { width: 17px; height: 17px; fill: currentColor; }
+  .top { color: var(--cream); font-weight: 700; text-decoration: none; padding: 8px 0; white-space: nowrap; }
+  .top:hover { text-decoration: underline; }
+  .top span { display: inline-block; transition: transform 0.2s; }
+  .top:hover span { transform: translateY(-3px); }
   @media (max-width: 760px) {
     .grid, .cta { grid-template-columns: minmax(0, 1fr); }
+    .foot { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: 16px; }
+    .me { flex-direction: column; gap: 8px; }
+    .end { justify-content: center; }
     .portrait { width: min(220px, 70%); }
   }
 </style>
